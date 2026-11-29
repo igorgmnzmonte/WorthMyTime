@@ -1,1459 +1,403 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-BR" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="solid" data-motion>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WorthMyTime — Seu Tempo é a Única Moeda Real</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" href="icon.svg" type="image/x-icon">
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6MSQVQVWG5"></script>
-    <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-6MSQVQVWG5');
-    </script>
-    <style>
-        /* =========================================
-           DESIGN TOKENS
-           ========================================= */
-        :root {
-            --bg:          #0c0d0f;
-            --bg-2:        #141518;
-            --bg-3:        #1c1d22;
-            --surface:     #202127;
-            --surface-2:   #28292f;
-            --border:      rgba(255,255,255,0.07);
-            --border-2:    rgba(255,255,255,0.12);
-
-            --text:        #f0f0ee;
-            --text-2:      #9b9c9e;
-            --text-3:      #5a5b5d;
-
-            --accent:      #c8f55a;   /* electric lime — "time is money" */
-            --accent-dim:  rgba(200,245,90,0.12);
-            --accent-glow: rgba(200,245,90,0.25);
-
-            --danger:      #ff5c5c;
-            --danger-dim:  rgba(255,92,92,0.12);
-            --warn:        #ffb74d;
-            --warn-dim:    rgba(255,183,77,0.12);
-            --ok:          #52e58a;
-            --ok-dim:      rgba(82,229,138,0.10);
-
-            --sidebar-w:   260px;
-            --radius:      12px;
-            --radius-lg:   18px;
-
-            --font-display: 'Syne', sans-serif;
-            --font-body:    'DM Sans', sans-serif;
-            --font-mono:    'DM Mono', monospace;
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html { font-size: 16px; }
-
-        body {
-            font-family: var(--font-body);
-            background: var(--bg);
-            color: var(--text);
-            display: flex;
-            height: 100dvh;
-            overflow: hidden;
-        }
-
-        /* =========================================
-           SCROLLBAR
-           ========================================= */
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 99px; }
-
-        /* =========================================
-           SIDEBAR
-           ========================================= */
-        aside {
-            width: var(--sidebar-w);
-            background: var(--bg-2);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            padding: 28px 0 24px;
-            flex-shrink: 0;
-            position: relative;
-            z-index: 10;
-        }
-
-        /* brand */
-        .brand {
-            padding: 0 24px 24px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-        .brand-icon {
-            width: 36px; height: 36px;
-            background: var(--accent);
-            border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px;
-            margin-bottom: 14px;
-        }
-        .brand h1 {
-            font-family: var(--font-display);
-            font-size: 1.15rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--text);
-        }
-        .brand p {
-            font-size: 0.72rem;
-            color: var(--text-3);
-            margin-top: 3px;
-            line-height: 1.4;
-            font-weight: 300;
-        }
-
-        /* nav */
-        .nav-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            padding: 0 12px;
-            flex: 1;
-        }
-
-        .tab-btn {
-            background: transparent;
-            border: none;
-            text-align: left;
-            padding: 10px 14px;
-            font-family: var(--font-body);
-            font-size: 0.875rem;
-            color: var(--text-2);
-            font-weight: 500;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.18s ease;
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            position: relative;
-        }
-        .tab-btn .nav-icon {
-            width: 28px; height: 28px;
-            border-radius: 7px;
-            background: var(--surface);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 14px;
-            flex-shrink: 0;
-            transition: background 0.18s;
-        }
-        .tab-btn:hover { color: var(--text); }
-        .tab-btn:hover .nav-icon { background: var(--surface-2); }
-        .tab-btn.active {
-            color: var(--text);
-            background: var(--accent-dim);
-        }
-        .tab-btn.active .nav-icon {
-            background: var(--accent);
-        }
-        .tab-btn.active::after {
-            content: '';
-            position: absolute;
-            right: 0; top: 50%;
-            transform: translateY(-50%);
-            width: 3px; height: 20px;
-            background: var(--accent);
-            border-radius: 99px 0 0 99px;
-        }
-
-        /* nav label */
-        .nav-section-label {
-            padding: 18px 26px 6px;
-            font-size: 0.68rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--text-3);
-        }
-
-        /* sidebar footer */
-        .sidebar-footer {
-            padding: 20px 24px 0;
-            border-top: 1px solid var(--border);
-            margin-top: 20px;
-        }
-        .sidebar-footer a {
-            font-size: 0.78rem;
-            color: var(--text-3);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: color 0.15s;
-        }
-        .sidebar-footer a:hover { color: var(--text-2); }
-
-        /* =========================================
-           MAIN CONTENT
-           ========================================= */
-        main {
-            flex: 1;
-            overflow-y: auto;
-            padding: 32px 48px 48px;
-            background: var(--bg);
-        }
-
-        .tab-content { display: none; max-width: 860px; margin: 0 auto; }
-        .tab-content.active {
-            display: block;
-            animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* =========================================
-           PAGE HEADER
-           ========================================= */
-        .page-header { margin-bottom: 32px; }
-        .page-eyebrow {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            color: var(--accent);
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .page-title {
-            font-family: var(--font-display);
-            font-size: 2rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            line-height: 1.15;
-            color: var(--text);
-        }
-        .page-desc {
-            font-size: 0.9rem;
-            color: var(--text-2);
-            margin-top: 8px;
-            line-height: 1.6;
-            font-weight: 300;
-            max-width: 520px;
-        }
-
-        /* =========================================
-           CARDS
-           ========================================= */
-        .card {
-            background: var(--bg-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 28px;
-            margin-bottom: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        .card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(600px circle at top left, rgba(255,255,255,0.018), transparent 60%);
-            pointer-events: none;
-        }
-
-        .card-label {
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.09em;
-            text-transform: uppercase;
-            color: var(--text-3);
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .card-label::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--border);
-        }
-
-        /* =========================================
-           FORM ELEMENTS
-           ========================================= */
-        .input-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 16px;
-            margin-bottom: 16px;
-        }
-        .input-col { display: flex; flex-direction: column; }
-
-        label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-3);
-            margin-bottom: 7px;
-            letter-spacing: 0.02em;
-        }
-
-        input[type=text],
-        input[type=number],
-        select {
-            width: 100%;
-            padding: 10px 13px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            font-family: var(--font-body);
-            font-size: 0.9rem;
-            outline: none;
-            transition: border-color 0.15s, background 0.15s;
-            -webkit-appearance: none;
-            appearance: none;
-        }
-        select {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5b5d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            padding-right: 32px;
-            cursor: pointer;
-        }
-        input:focus, select:focus {
-            border-color: var(--accent);
-            background: var(--surface-2);
-        }
-        input::placeholder { color: var(--text-3); }
-        input[type=number] { font-family: var(--font-mono); }
-
-        /* =========================================
-           BUTTONS
-           ========================================= */
-        .btn {
-            background: var(--accent);
-            color: #0c0d0f;
-            padding: 12px 22px;
-            border: none;
-            border-radius: 8px;
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 0.9rem;
-            cursor: pointer;
-            width: 100%;
-            transition: all 0.15s;
-            letter-spacing: 0.01em;
-        }
-        .btn:hover {
-            background: #d4f770;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 24px rgba(200,245,90,0.25);
-        }
-        .btn:active { transform: translateY(0); }
-
-        .btn-ghost {
-            background: transparent;
-            border: 1px solid var(--border-2);
-            color: var(--text-2);
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-family: var(--font-body);
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s;
-            white-space: nowrap;
-        }
-        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
-
-        .btn-icon {
-            background: var(--accent);
-            color: #0c0d0f;
-            width: 38px; height: 38px;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
-            transition: all 0.15s;
-        }
-        .btn-icon:hover { background: #d4f770; transform: scale(1.05); }
-
-        /* =========================================
-           RESULT DISPLAY
-           ========================================= */
-        .result-hero {
-            margin-top: 20px;
-            padding: 28px;
-            background: var(--accent-dim);
-            border: 1px solid rgba(200,245,90,0.2);
-            border-radius: var(--radius);
-            text-align: center;
-            display: none;
-            animation: fadeUp 0.22s ease;
-        }
-        .result-hero.visible { display: block; }
-
-        .result-number {
-            font-family: var(--font-display);
-            font-size: 3rem;
-            font-weight: 800;
-            color: var(--accent);
-            line-height: 1;
-            letter-spacing: -0.04em;
-        }
-        .result-sublabel {
-            font-size: 0.82rem;
-            color: var(--text-2);
-            margin-top: 6px;
-            font-weight: 300;
-        }
-
-        /* =========================================
-           COMPARE BOXES
-           ========================================= */
-        .compare-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-top: 20px;
-        }
-
-        .cmp-box {
-            padding: 22px 20px;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            background: var(--surface);
-            text-align: center;
-        }
-        .cmp-box-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-3);
-            margin-bottom: 4px;
-        }
-        .cmp-price {
-            font-family: var(--font-mono);
-            font-size: 0.82rem;
-            color: var(--text-2);
-            margin-bottom: 12px;
-        }
-        .cmp-time {
-            font-family: var(--font-display);
-            font-size: 1.9rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            line-height: 1;
-        }
-        .cmp-box.neutral .cmp-time  { color: var(--text); }
-        .cmp-box.ok .cmp-time       { color: var(--ok); }
-        .cmp-box.warn .cmp-time     { color: var(--warn); }
-        .cmp-box.danger .cmp-time   { color: var(--danger); }
-
-        .cmp-box.ok     { background: var(--ok-dim);     border-color: rgba(82,229,138,0.2); }
-        .cmp-box.warn   { background: var(--warn-dim);   border-color: rgba(255,183,77,0.2); }
-        .cmp-box.danger { background: var(--danger-dim); border-color: rgba(255,92,92,0.2); }
-
-        .conclusion-bar {
-            margin-top: 20px;
-            padding: 16px 20px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            font-size: 0.9rem;
-            color: var(--text-2);
-            line-height: 1.5;
-        }
-        .conclusion-bar strong { color: var(--accent); }
-
-        /* =========================================
-           FINANCING BOXES
-           ========================================= */
-        .fin-summary {
-            display: flex;
-            gap: 12px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-        .fin-pill {
-            padding: 8px 16px;
-            border-radius: 99px;
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-        .fin-pill.ok     { background: var(--ok-dim);     color: var(--ok); }
-        .fin-pill.warn   { background: var(--warn-dim);   color: var(--warn); }
-        .fin-pill.danger { background: var(--danger-dim); color: var(--danger); }
-
-        /* =========================================
-           SUBSCRIPTIONS
-           ========================================= */
-        .subs-layout {
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 20px;
-            align-items: start;
-        }
-
-        .sub-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--border);
-            gap: 12px;
-        }
-        .sub-item:last-child { border: none; }
-
-        .sub-check-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 20px; height: 20px;
-            flex-shrink: 0;
-        }
-
-        input[type=checkbox] {
-            width: 16px !important;
-            height: 16px !important;
-            accent-color: var(--accent);
-            cursor: pointer;
-            margin: 0 !important;
-        }
-
-        .sub-name {
-            flex: 1;
-            font-size: 0.875rem;
-            color: var(--text);
-            cursor: pointer;
-            font-weight: 400;
-        }
-        .sub-price {
-            font-family: var(--font-mono);
-            font-size: 0.82rem;
-            color: var(--text-2);
-        }
-
-        .add-sub-row {
-            display: flex;
-            gap: 8px;
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 1px dashed var(--border);
-            align-items: center;
-        }
-        .add-sub-row input { margin-bottom: 0; }
-        .add-sub-row input[type=text] { flex: 2; }
-        .add-sub-row input[type=number] { flex: 1; font-family: var(--font-mono); }
-
-        /* impact card */
-        .impact-card {
-            background: var(--danger-dim);
-            border: 1px solid rgba(255,92,92,0.2);
-            border-radius: var(--radius-lg);
-            padding: 28px;
-            text-align: center;
-            position: sticky;
-            top: 0;
-        }
-        .impact-label {
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--danger);
-            margin-bottom: 16px;
-        }
-        .impact-number {
-            font-family: var(--font-display);
-            font-size: 3.2rem;
-            font-weight: 800;
-            color: var(--danger);
-            line-height: 1;
-            letter-spacing: -0.04em;
-        }
-        .impact-sublabel {
-            font-size: 0.8rem;
-            color: rgba(255,92,92,0.7);
-            margin-top: 6px;
-            font-weight: 400;
-        }
-        .impact-divider {
-            margin: 20px 0;
-            border: none;
-            border-top: 1px solid rgba(255,92,92,0.15);
-        }
-        .impact-cost {
-            font-family: var(--font-mono);
-            font-size: 0.82rem;
-            color: var(--text-3);
-        }
-
-        /* =========================================
-           EXTENSION SECTION
-           ========================================= */
-        .ext-card {
-            background: linear-gradient(135deg, #141518 0%, #1a1b20 50%, #141518 100%);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 56px 40px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .ext-card::before {
-            content: '';
-            position: absolute;
-            width: 400px; height: 400px;
-            background: radial-gradient(circle, rgba(200,245,90,0.06) 0%, transparent 70%);
-            top: -100px; left: 50%;
-            transform: translateX(-50%);
-            pointer-events: none;
-        }
-        .ext-badge {
-            display: inline-block;
-            background: var(--accent-dim);
-            border: 1px solid rgba(200,245,90,0.2);
-            color: var(--accent);
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-            padding: 6px 14px;
-            border-radius: 99px;
-            margin-bottom: 22px;
-        }
-        .ext-title {
-            font-family: var(--font-display);
-            font-size: 1.9rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            color: var(--text);
-            margin-bottom: 10px;
-        }
-        .ext-desc {
-            font-size: 0.9rem;
-            color: var(--text-2);
-            font-weight: 300;
-            line-height: 1.6;
-            max-width: 400px;
-            margin: 0 auto 28px;
-        }
-        .ext-platforms {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 18px;
-        }
-        .ext-platform-tag {
-            padding: 6px 14px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 99px;
-            font-size: 0.78rem;
-            color: var(--text-3);
-        }
-        .ext-btn {
-            display: inline-block;
-            background: var(--accent);
-            color: #0c0d0f;
-            padding: 14px 32px;
-            border-radius: 8px;
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.15s;
-            letter-spacing: 0.01em;
-        }
-        .ext-btn:hover {
-            background: #d4f770;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 32px rgba(200,245,90,0.3);
-        }
-
-        /* =========================================
-           PROFILE BANNER
-           ========================================= */
-        .profile-banner {
-            background: var(--bg-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 20px 24px;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        .profile-banner-label {
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--text-3);
-            white-space: nowrap;
-        }
-        .profile-banner .input-grid {
-            flex: 1;
-            margin-bottom: 0;
-            min-width: 280px;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
-        }
-        .profile-banner .input-col { margin-bottom: 0; }
-
-        /* =========================================
-           DIVIDER
-           ========================================= */
-        .divider {
-            border: none;
-            border-top: 1px solid var(--border);
-            margin: 28px 0;
-        }
-
-        /* =========================================
-           CUSTOM PRODUCT FIELDS
-           ========================================= */
-        #custom-product-fields {
-            display: none;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-            padding: 14px;
-            background: var(--surface);
-            border: 1px dashed var(--border-2);
-            border-radius: 8px;
-        }
-        #custom-product-fields .input-col { flex: 1; min-width: 120px; }
-        #custom-product-fields input { margin-bottom: 0; }
-
-        /* =========================================
-           INLINE FLEX UTIL
-           ========================================= */
-        .row { display: flex; gap: 8px; align-items: flex-end; }
-        .row input, .row select { margin-bottom: 0; }
-        .row .btn-ghost { height: 40px; }
-
-
-        /* =========================================
-           MOBILE HAMBURGER BUTTON
-           ========================================= */
-        .hamburger {
-            display: none;
-            position: fixed;
-            top: 14px;
-            left: 14px;
-            z-index: 200;
-            background: var(--bg-2);
-            border: 1px solid var(--border-2);
-            border-radius: 8px;
-            width: 40px;
-            height: 40px;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-direction: column;
-            gap: 5px;
-            padding: 10px;
-        }
-        .hamburger span {
-            display: block;
-            width: 20px;
-            height: 2px;
-            background: var(--text);
-            border-radius: 2px;
-            transition: all 0.25s ease;
-            transform-origin: center;
-        }
-        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-        /* Overlay para fechar sidebar no mobile */
-        .sidebar-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            z-index: 9;
-            backdrop-filter: blur(2px);
-        }
-        .sidebar-overlay.visible { display: block; }
-
-        /* =========================================
-           PROFILE BANNER — Sticky global (mobile)
-           ========================================= */
-        .profile-sticky-hint {
-            display: none;
-        }
-
-        /* =========================================
-           RESPONSIVE
-           ========================================= */
-        @media (max-width: 768px) {
-            body {
-                overflow: auto;
-                flex-direction: column;
-                height: auto;
-                min-height: 100dvh;
-            }
-
-            .hamburger {
-                display: flex;
-            }
-
-            aside {
-                position: fixed;
-                left: 0; top: 0; bottom: 0;
-                width: 280px;
-                transform: translateX(-100%);
-                transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-                z-index: 100;
-                overflow-y: auto;
-            }
-            aside.open {
-                transform: translateX(0);
-                box-shadow: 4px 0 40px rgba(0,0,0,0.5);
-            }
-
-            main {
-                padding: 68px 20px 40px;
-                overflow-y: visible;
-                height: auto;
-            }
-
-            .tab-content { max-width: 100%; }
-
-            .page-title { font-size: 1.6rem; }
-
-            /* Input grids collapsem para 1 coluna */
-            .input-grid {
-                grid-template-columns: 1fr !important;
-            }
-
-            /* Subs layout vira 1 coluna */
-            .subs-layout {
-                grid-template-columns: 1fr !important;
-            }
-
-            .impact-card {
-                position: static;
-            }
-
-            /* Financiamento: compare grid em 1 col no mobile */
-            .compare-grid {
-                grid-template-columns: 1fr !important;
-            }
-
-            .profile-banner {
-                flex-direction: column;
-                align-items: flex-start;
-                border-radius: var(--radius-lg);
-            }
-
-            .profile-banner .input-grid {
-                min-width: unset;
-                width: 100%;
-            }
-
-            .ext-card {
-                padding: 40px 24px;
-            }
-
-            .ext-title { font-size: 1.4rem; }
-
-            .result-number { font-size: 2.2rem; }
-
-            .card { padding: 20px; }
-
-            .fin-summary { flex-direction: column; }
-
-            /* Botão calcular full width no mobile */
-            .btn { max-width: 100% !important; }
-
-            /* Row não quebra mal */
-            .row { flex-wrap: wrap; }
-            .row .btn-ghost { height: 42px; }
-
-            /* add-sub-row  */
-            .add-sub-row { flex-wrap: wrap; }
-            .add-sub-row input[type=text] { flex: 1 1 100%; }
-            .add-sub-row input[type=number] { flex: 1; }
-        }
-
-        @media (max-width: 420px) {
-            main { padding: 64px 16px 32px; }
-            .page-title { font-size: 1.35rem; }
-            .result-number { font-size: 1.9rem; }
-            .impact-number { font-size: 2.4rem; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WorthMyTime: calculadora de preços em horas de trabalho</title>
+<meta name="description" content="Digite seu salário e sua escala e veja quantas horas, dias ou meses de trabalho custam uma compra, um financiamento ou suas assinaturas. Grátis, no navegador.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WorthMyTime: calculadora de preços em horas de trabalho">
+<meta property="og:description" content="Quantas horas da sua vida custa cada compra, parcela e mensalidade.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f9f8">
+<!-- <link rel="canonical" href="https://[domínio do projeto]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6MSQVQVWG5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6MSQVQVWG5');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..700&family=Figtree:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f9f8; --p-surface: #ebf0ee; --p-ink: #06525c; --p-muted: #2f737d;
+  --p-accent: #06525c; --p-accent-ink: #f7f9f8; --p-action: #06525c; --p-action-ink: #f7f9f8;
+  --p-inv-bg: #06525c; --p-inv-surface: #205d66; --p-inv-ink: #f7f9f8; --p-inv-muted: #c1d0d2;
+  --p-inv-accent: #f7f9f8; --p-inv-accent-ink: #06525c; --p-inv-action: #f7f9f8; --p-inv-action-ink: #06525c;
+  --font-display: "Gabarito", system-ui, sans-serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
+<!-- type: software (fintech pessoal: uma ferramenta no navegador que converte preços em horas de trabalho)
+     deal: hero collage, nav nav-centre, close close-type, footer footer-columns, rhythm surface-pairs (parcela + assinaturas),
+           buttons solid, mark initial, ground sage, effect grain-gradient no quadro do hero,
+           grounds: nenhum (bg-mist sorteado para #extensao conflitou com a altura de tela da seção em 1024 e 820; retirado)
+     moments: counter-rolls na linha de números de #comparar (o mesmo produto custa 3 a 7 vezes mais horas no Brasil)
+     palette teal-on-paper: o verde-petróleo sobre papel claro lê como extrato bancário e caderno de contas, sem o neon de app de aposta. -->
 
-    <!-- Mobile Hamburger -->
-    <button class="hamburger" id="hamburger-btn" aria-label="Abrir menu de navegação">
-        <span></span><span></span><span></span>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Pular para o conteúdo</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">W</span>WorthMyTime</a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item">
+        <a class="nav__link" href="#calculadora">Ferramentas <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Compras</p>
+              <a href="#calculadora">Calculadora rápida<span>Um preço, em horas</span></a>
+              <a href="#comparar">Comparação com os EUA<span>Mesmo produto, outro salário</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Contas do mês</p>
+              <a href="#parcela">Financiamento<span>Juros da Tabela Price em meses</span></a>
+              <a href="#assinaturas">Assinaturas<span>Mensalidades somadas no ano</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#parcela">Parcelas</a></div>
+      <div class="nav__item"><a class="nav__link" href="#assinaturas">Assinaturas</a></div>
+      <div class="nav__item"><a class="nav__link" href="#extensao">Extensão</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Perguntas</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#calculadora">Calcular em horas</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  </div>
+</header>
 
-    <!-- =============== SIDEBAR =============== -->
-    <aside>
-        <div class="brand">
-            <h1>WorthMyTime</h1>
-            <p>Converta preços em tempo de vida</p>
+<main id="top">
+  <!-- HERO: collage. O quadro mostra a ferramenta de financiamento com os valores padrão (R$ 50.000, 48x, 1,5% ao mês,
+       salário R$ 3.000 na escala 5x2: R$ 17,50 por hora). O cartão pequeno roda o cálculo de um iPhone 15 Pro. -->
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Calculadora de preços em horas de trabalho</h1>
+        <p class="hero__lead">Digite seu salário e sua escala. O WorthMyTime mostra quantas horas, dias ou meses de trabalho custam uma compra, um financiamento e as suas assinaturas.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#calculadora">Calcular em horas<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#extensao">Instalar a extensão</a>
         </div>
-
-        <span class="nav-section-label">Ferramentas</span>
-        <nav class="nav-menu">
-            <button class="tab-btn active" data-target="home" aria-label="Calculadora Rápida">
-                <span class="nav-icon">⚡</span>
-                Calculadora Rápida
-            </button>
-            <button class="tab-btn" data-target="compare" aria-label="Choque de Realidade Global">
-                <span class="nav-icon">🌍</span>
-                Choque de Realidade
-            </button>
-            <button class="tab-btn" data-target="financing" aria-label="Armadilha da Parcela">
-                <span class="nav-icon">💳</span>
-                Armadilha da Parcela
-            </button>
-            <button class="tab-btn" data-target="subscriptions" aria-label="Ralo das Assinaturas">
-                <span class="nav-icon">💸</span>
-                Ralo das Assinaturas
-            </button>
-            <button class="tab-btn" data-target="extension" aria-label="Extensão Chrome">
-                <span class="nav-icon">🚀</span>
-                Extensão Chrome
-            </button>
-        </nav>
-
-        <div class="sidebar-footer">
-            <a href="https://github.com/igorgmnzmonte/WorthMyTimeExtension" target="_blank">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                Código Fonte no GitHub
-            </a>
+        <p class="hero__proof">Um carro de R$ 50.000 em 48 parcelas a 1,5% custa 6,8 meses de trabalho só em juros.</p>
+      </div>
+      <div class="hero__art span-6 start-7" data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label="A ferramenta de financiamento do WorthMyTime: um carro de R$ 50.000 em 48 parcelas custa 23,5 meses de trabalho, 6,8 deles só em juros">
+        <div class="ly-piece ly-piece--main w-win" aria-hidden="true">
+          <div class="w-win__bar"><span class="w-win__dots"><i></i><i></i><i></i></span><span>WorthMyTime · Financiamento</span></div>
+          <div class="w-win__body">
+            <div class="w-side">
+              <span><i></i>Calculadora</span><span><i></i>Comparar</span><span class="is-on"><i></i>Parcelas</span><span><i></i>Assinaturas</span>
+              <span class="w-side__label">Perfil</span><span class="w-side__fact">R$ 3.000 · 5x2</span><span class="w-side__fact">R$ 17,50 / hora</span>
+            </div>
+            <div class="w-main">
+              <div class="w-main__head"><h4>Carro, 48 parcelas</h4><span class="w-chip w-chip--bad">1,5% ao mês</span></div>
+              <div class="w-bar" aria-hidden="true"><span class="w-bar__good" style="width:71%"></span><span class="w-bar__bad" style="width:29%"></span></div>
+              <div class="w-rows">
+                <div class="w-row"><div><b>À vista</b><small>R$ 50.000,00</small></div><span class="num">16,7 meses</span><span class="w-chip">Bem</span></div>
+                <div class="w-row"><div><b>Total financiado</b><small>R$ 70.500,00</small></div><span class="num">23,5 meses</span><span class="w-chip w-chip--mid">Total</span></div>
+                <div class="w-row"><div><b>Só juros</b><small>R$ 20.500,00</small></div><span class="num">6,8 meses</span><span class="w-chip w-chip--bad">Banco</span></div>
+                <div class="w-row"><div><b>Parcela 1 de 48</b><small>R$ 1.468,75</small></div><span class="num">83,9 h</span><span class="w-chip w-chip--mid">Mês 1</span></div>
+                <div class="w-row"><div><b>Parcela 2 de 48</b><small>R$ 1.468,75</small></div><span class="num">83,9 h</span><span class="w-chip w-chip--mid">Mês 2</span></div>
+                <div class="w-row"><div><b>Parcela 3 de 48</b><small>R$ 1.468,75</small></div><span class="num">83,9 h</span><span class="w-chip w-chip--mid">Mês 3</span></div>
+                <div class="w-row"><div><b>Parcela 4 de 48</b><small>R$ 1.468,75</small></div><span class="num">83,9 h</span><span class="w-chip w-chip--mid">Mês 4</span></div>
+              </div>
+            </div>
+          </div>
         </div>
-    </aside>
-
-    <!-- =============== MAIN =============== -->
-    <main>
-
-        <!-- ======== PERFIL GLOBAL (persistente) ======== -->
-        <div class="profile-banner" id="global-profile-banner">
-            <span class="profile-banner-label">⚙ Seu Perfil</span>
-            <div class="input-grid" style="grid-template-columns: 2fr 1.5fr 1fr 1.2fr;">
-                <div class="input-col">
-                    <label>Salário Base (R$)</label>
-                    <input type="number" id="global-salary" value="3000" aria-label="Salário base em reais">
-                </div>
-                <div class="input-col">
-                    <label>Escala</label>
-                    <select id="global-escala" aria-label="Escala de trabalho">
-                        <option value="5x2">5x2 — 5 dias / semana</option>
-                        <option value="6x1">6x1 — 6 dias / semana</option>
-                        <option value="12x36">12x36 — turnos</option>
-                    </select>
-                </div>
-                <div class="input-col">
-                    <label>Jornada (h/dia)</label>
-                    <input type="number" id="global-jornada" value="8" aria-label="Horas por dia">
-                </div>
-                <div class="input-col">
-                    <label>Exibir em</label>
-                    <select id="global-formato" class="sync-formato" aria-label="Formato de exibição do tempo">
-                        <option value="horas">Horas</option>
-                        <option value="dias">Dias</option>
-                        <option value="meses">Meses</option>
-                    </select>
-                </div>
-            </div>
+        <div class="ly-piece ly-piece--note w-card" aria-hidden="true" data-ly-steps="700">
+          <div class="w-card__row"><h5>iPhone 15 Pro</h5><span class="w-chip w-chip--bad" data-step data-step-at="4">417 horas</span></div>
+          <div class="w-note" data-step><i>1</i><span>Preço: <b>R$ 7.299</b></span></div>
+          <div class="w-note" data-step><i>2</i><span>Sua hora vale <b>R$ 17,50</b></span></div>
+          <div class="w-note" data-step><i>3</i><span>São <b>2,4 meses</b> de trabalho</span></div>
         </div>
+      </div>
+    </div></div>
+  </section>
 
-        <!-- ======== 1. CALCULADORA RÁPIDA ======== -->
-        <section id="home" class="tab-content active">
-            <div class="page-header">
-                <div class="page-eyebrow">// calculadora_rapida</div>
-                <h2 class="page-title">Quanto custa em<br>tempo de vida?</h2>
-                <p class="page-desc">Insira o seu perfil de trabalho e o preço do produto. Veja o custo real — não em reais, mas em horas vividas.</p>
-            </div>
-
-            <div class="card">
-                <div class="card-label">🏷 Produto</div>
-                <div class="input-grid" style="grid-template-columns: 1fr; max-width: 360px;">
-                    <div class="input-col">
-                        <label>Preço do Produto (R$)</label>
-                        <input type="number" id="web-price" placeholder="Ex: 1.200,00">
-                    </div>
+  <!-- APP-FRAME: a ferramenta de verdade. À esquerda o perfil (vale para a página toda e fica salvo no navegador),
+       à direita a calculadora rápida. -->
+  <section class="section" id="calculadora" style="--hm: 2" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="calc-h">Seu salário, convertido em horas</h2>
+        <p>Preencha o perfil uma vez. Ele vale para todas as ferramentas desta página e fica salvo só no seu navegador.</p>
+      </div>
+      <div class="ui ui-tool app fill" data-tool="calc">
+        <div class="app__pane app__pane--list">
+          <div class="tool">
+            <div class="tool__head"><p class="tool__title">Seu perfil</p><span class="w-chip" id="profile-rate">R$ 17,50 / hora</span></div>
+            <div class="tool__fields tool__fields--2">
+              <div class="field field--full"><label for="p-salary">Salário mensal (R$)</label><input id="p-salary" type="number" inputmode="decimal" min="0" step="50" value="3000"></div>
+              <div class="field"><label for="p-scale">Escala</label>
+                <select id="p-scale"><option value="5x2">5x2, cinco dias</option><option value="6x1">6x1, seis dias</option><option value="12x36">12x36, plantões</option></select></div>
+              <div class="field"><label for="p-hours">Horas por dia</label><input id="p-hours" type="number" inputmode="decimal" min="1" max="24" step="0.5" value="8"></div>
+              <div class="field field--full"><span class="field__label" id="p-unit-l">Mostrar o tempo em</span>
+                <div class="seg" role="radiogroup" aria-labelledby="p-unit-l">
+                  <button type="button" role="radio" aria-checked="true" data-unit="horas">Horas</button>
+                  <button type="button" role="radio" aria-checked="false" data-unit="dias">Dias</button>
+                  <button type="button" role="radio" aria-checked="false" data-unit="meses">Meses</button>
                 </div>
-                <button id="web-calc-btn" class="btn" style="max-width: 240px;">Calcular Custo Real →</button>
-
-                <div id="web-result" class="result-hero">
-                    <div id="time-result" class="result-number">0 horas</div>
-                    <div class="result-sublabel">da sua vida trabalhadas por esse produto</div>
-                </div>
+              </div>
             </div>
-        </section>
-
-        <!-- ======== 2. CHOQUE DE REALIDADE ======== -->
-        <section id="compare" class="tab-content">
-            <div class="page-header">
-                <div class="page-eyebrow">// comparacao_global</div>
-                <h2 class="page-title">Choque de<br>Realidade Global</h2>
-                <p class="page-desc">Compare o esforço de compra entre um trabalhador brasileiro e um estrangeiro. Os números não mentem.</p>
+            <p class="tool__note" id="profile-note">171 horas de trabalho por mês na escala 5x2.</p>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="tool">
+            <div class="tool__head"><p class="tool__title">Calculadora rápida</p></div>
+            <div class="field"><label for="q-price">Preço do produto (R$)</label><input id="q-price" class="input--big" type="number" inputmode="decimal" min="0" step="10" value="1200"></div>
+            <div class="chips" aria-label="Preços de exemplo">
+              <button type="button" class="chip" data-price="7299">iPhone 15 Pro</button>
+              <button type="button" class="chip" data-price="3900">PlayStation 5</button>
+              <button type="button" class="chip" data-price="800">Nike Air Force 1</button>
+              <button type="button" class="chip" data-price="35">Combo Big Mac</button>
             </div>
-
-            <div class="card">
-                <div class="card-label">⚙ Configurar Comparação</div>
-                <div class="input-grid" style="grid-template-columns: 2fr 1.5fr 1.2fr;">
-                    <div class="input-col">
-                        <label>Produto para comparar</label>
-                        <select id="comp-product">
-                            <option value="iphone">📱 iPhone 15 Pro</option>
-                            <option value="ps5">🎮 PlayStation 5</option>
-                            <option value="nike">👟 Nike Air Force 1</option>
-                            <option value="bigmac">🍔 Combo Big Mac</option>
-                            <option value="custom">✏️ Produto personalizado…</option>
-                        </select>
-                        <div id="custom-product-fields">
-                            <div class="input-col">
-                                <label style="font-size:0.72rem;">Preço Brasil (R$)</label>
-                                <input type="number" id="custom-price-br" placeholder="0,00">
-                            </div>
-                            <div class="input-col">
-                                <label style="font-size:0.72rem;">Preço Exterior (US$)</label>
-                                <input type="number" id="custom-price-us" placeholder="0,00">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-col">
-                        <label>Salário estrangeiro (US$/h)</label>
-                        <div class="row">
-                            <input type="number" id="comp-us-wage" value="15" step="0.5">
-                            <button type="button" id="btn-reset-us" class="btn-ghost">↺ Média</button>
-                        </div>
-                    </div>
-                    <div class="input-col">
-                        <label>Unidade de tempo</label>
-                        <select id="comp-formato" class="sync-formato">
-                            <option value="horas">Horas</option>
-                            <option value="dias">Dias</option>
-                            <option value="meses">Meses</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="compare-grid">
-                    <div class="cmp-box neutral">
-                        <div class="cmp-box-label">🇧🇷 Você — Brasil</div>
-                        <div class="cmp-price" id="br-price">R$ --</div>
-                        <div class="cmp-time" id="br-time">--</div>
-                    </div>
-                    <div class="cmp-box ok">
-                        <div class="cmp-box-label">🇺🇸 Trabalhador Estrangeiro</div>
-                        <div class="cmp-price" id="us-price">$ --</div>
-                        <div class="cmp-time" id="us-time">--</div>
-                    </div>
-                </div>
-
-                <div id="comp-conclusion" class="conclusion-bar" style="margin-top:16px; display:none;"></div>
+            <div class="qres" aria-live="polite">
+              <div class="qres__text">
+                <p class="qres__num" id="q-result">68,6 horas</p>
+                <p class="qres__line" id="q-line">da sua vida trabalhando para pagar R$ 1.200,00.</p>
+              </div>
+              <svg class="ring" viewBox="0 0 120 120" role="img" aria-labelledby="ring-t">
+                <title id="ring-t">Parte do salário mensal</title>
+                <circle class="ring__track" cx="60" cy="60" r="50"/>
+                <circle class="ring__val" id="q-ring" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="40 100" transform="rotate(-90 60 60)"/>
+                <text x="60" y="58" text-anchor="middle" class="ring__pct" id="q-pct">40%</text>
+                <text x="60" y="78" text-anchor="middle" class="ring__cap">do salário</text>
+              </svg>
             </div>
-        </section>
+            <dl class="trio">
+              <div><dt>Em horas</dt><dd id="q-h">68,6</dd></div>
+              <div><dt>Em dias de jornada</dt><dd id="q-d">8,6</dd></div>
+              <div><dt>Em meses</dt><dd id="q-m">0,4</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <!-- ======== 3. ARMADILHA DA PARCELA ======== -->
-        <section id="financing" class="tab-content">
-            <div class="page-header">
-                <div class="page-eyebrow">// tabela_price</div>
-                <h2 class="page-title">A Armadilha<br>da Parcela</h2>
-                <p class="page-desc">O banco não cobra em dinheiro — cobra em tempo. Descubra quanto da sua vida você paga em juros compostos.</p>
+  <!-- SPLIT: à esquerda a linha de números (momento counter-rolls), à direita a comparação ao vivo -->
+  <section class="section" id="comparar" aria-labelledby="comp-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="comp-h">O mesmo produto custa mais horas no Brasil. <span class="muted">R$ 3.000 por mês na 5x2 contra US$ 15 por hora.</span></h2>
+      </div>
+      <div class="grid grid--top">
+        <div class="comp-stats" data-moment="counter-rolls">
+          <div class="stat"><p class="t-stat">6,7×</p><p class="stat__line">mais horas por um PlayStation 5</p></div>
+          <div class="stat"><p class="t-stat">6,3×</p><p class="stat__line">mais horas por um iPhone 15 Pro</p></div>
+          <div class="stat"><p class="t-stat">6,0×</p><p class="stat__line">mais horas por um Nike Air Force 1</p></div>
+          <div class="stat"><p class="t-stat">3,3×</p><p class="stat__line">mais horas por um combo Big Mac</p></div>
+        </div>
+        <div class="span-6 start-7 ui ui-tool panel-tool" data-tool="compare">
+          <div class="tool">
+            <div class="tool__head"><p class="tool__title">Comparação com os EUA</p><span class="w-chip" id="c-rate">Sua hora: R$ 17,50</span></div>
+            <div class="tool__fields tool__fields--2">
+              <div class="field"><label for="c-product">Produto</label>
+                <select id="c-product">
+                  <option value="iphone">iPhone 15 Pro</option>
+                  <option value="ps5">PlayStation 5</option>
+                  <option value="nike">Nike Air Force 1</option>
+                  <option value="bigmac">Combo Big Mac</option>
+                  <option value="custom">Outro produto</option>
+                </select></div>
+              <div class="field"><label for="c-wage">Salário nos EUA (US$ por hora)</label><input id="c-wage" type="number" inputmode="decimal" min="1" step="0.5" value="15"></div>
+              <div class="field" data-custom hidden><label for="c-br">Preço no Brasil (R$)</label><input id="c-br" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+              <div class="field" data-custom hidden><label for="c-us">Preço nos EUA (US$)</label><input id="c-us" type="number" inputmode="decimal" min="0" placeholder="0"></div>
             </div>
-
-            <div class="card">
-                <div class="card-label">⚙ Dados do Financiamento</div>
-                <div class="input-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
-                    <div class="input-col">
-                        <label>Valor à Vista (R$)</label>
-                        <input type="number" id="fin-cash-price" placeholder="Ex: 50.000">
-                    </div>
-                    <div class="input-col">
-                        <label>Entrada (R$)</label>
-                        <input type="number" id="fin-down-payment" value="0">
-                    </div>
-                    <div class="input-col">
-                        <label>Parcelas (meses)</label>
-                        <input type="number" id="fin-installments" value="48">
-                    </div>
-                    <div class="input-col">
-                        <label>Juros ao mês (%)</label>
-                        <input type="number" id="fin-interest-rate" value="1.5" step="0.1">
-                    </div>
-                    <div class="input-col">
-                        <label>Unidade de tempo</label>
-                        <select id="fin-formato" class="sync-formato">
-                            <option value="horas">Horas</option>
-                            <option value="dias">Dias</option>
-                            <option value="meses" selected>Meses</option>
-                        </select>
-                    </div>
-                </div>
-
-                <hr class="divider">
-
-                <div class="compare-grid">
-                    <div class="cmp-box ok">
-                        <div class="cmp-box-label">💰 Comprando à Vista</div>
-                        <div class="cmp-price">Custo real do bem</div>
-                        <div class="cmp-time" id="fin-time-cash">--</div>
-                    </div>
-                    <div class="cmp-box warn">
-                        <div class="cmp-box-label">💳 Custo Total Financiado</div>
-                        <div class="cmp-price" id="fin-total-price">R$ 0,00</div>
-                        <div class="cmp-time" id="fin-time-financed">--</div>
-                    </div>
-                    <div class="cmp-box danger">
-                        <div class="cmp-box-label">⏳ Tempo Perdido — Só Juros</div>
-                        <div class="cmp-price">Pago ao banco: <span id="fin-total-interest">R$ 0,00</span></div>
-                        <div class="cmp-time" id="fin-time-lost">--</div>
-                    </div>
-                </div>
+            <div class="bars">
+              <div class="bars__row"><div class="bars__label"><span>Você, no Brasil</span><span class="mono" id="c-br-price">R$ 7.299</span></div>
+                <div class="bars__track"><span class="bars__fill bars__fill--bad" id="c-br-bar" style="width:100%"></span></div><p class="bars__value" id="c-br-time">417,1 horas</p></div>
+              <div class="bars__row"><div class="bars__label"><span>Trabalhador nos EUA</span><span class="mono" id="c-us-price">US$ 999</span></div>
+                <div class="bars__track"><span class="bars__fill" id="c-us-bar" style="width:16%"></span></div><p class="bars__value" id="c-us-time">66,6 horas</p></div>
             </div>
-        </section>
+            <p class="tool__verdict" id="c-verdict" aria-live="polite">Você trabalha <b>6,3 vezes mais</b> que um americano pelo mesmo item.</p>
+            <p class="tool__note">Preços de lançamento. Para valores de hoje, escolha "Outro produto".</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <!-- ======== 4. RALO DAS ASSINATURAS ======== -->
-        <section id="subscriptions" class="tab-content">
-            <div class="page-header">
-                <div class="page-eyebrow">// assinaturas_recorrentes</div>
-                <h2 class="page-title">O Ralo das<br>Assinaturas</h2>
-                <p class="page-desc">Cada mensalidade parece pequena. Somadas ao longo do ano, quanto tempo real elas custam?</p>
+  <!-- CHAPTER (surface-pairs, 1 de 2): a ferramenta de financiamento larga -->
+  <section class="section ground-surface" id="parcela" aria-labelledby="fin-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="fin-h">Juros de financiamento em meses de trabalho</h2>
+        <p>Pela Tabela Price, a mesma dos bancos. Em verde o tempo que paga o bem, em vermelho o que fica com o banco.</p>
+      </div>
+      <div class="ui ui-tool panel-tool panel-tool--wide" data-tool="financing">
+        <div class="tool">
+          <div class="tool__fields tool__fields--5">
+            <div class="field"><label for="f-cash">Valor à vista (R$)</label><input id="f-cash" type="number" inputmode="decimal" min="0" step="500" value="50000"></div>
+            <div class="field"><label for="f-down">Entrada (R$)</label><input id="f-down" type="number" inputmode="decimal" min="0" step="500" value="0"></div>
+            <div class="field"><label for="f-n">Parcelas</label><input id="f-n" type="number" inputmode="numeric" min="1" max="480" step="1" value="48"></div>
+            <div class="field"><label for="f-rate">Juros ao mês (%)</label><input id="f-rate" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="1.5"></div>
+            <div class="field"><label for="f-pmt">Parcela calculada</label><output id="f-pmt" class="output">R$ 1.468,75</output></div>
+          </div>
+          <svg class="timebar" viewBox="0 0 1000 18" preserveAspectRatio="none" role="img" aria-label="Divisão do total pago entre o bem e os juros">
+            <rect class="timebar__good" x="0" y="0" width="1000" height="18"/>
+            <rect class="timebar__bad" id="f-bar-bad" x="709" y="0" width="291" height="18"/>
+          </svg>
+          <div class="fin-cols" aria-live="polite">
+            <div class="fin-col"><p class="fin-col__label"><i class="fdot fdot--good"></i>Comprando à vista</p><p class="fin-col__num" id="f-t-cash">16,7 meses</p><p class="fin-col__money" id="f-m-cash">R$ 50.000,00</p></div>
+            <div class="fin-col"><p class="fin-col__label"><i class="fdot fdot--mid"></i>Total financiado</p><p class="fin-col__num" id="f-t-total">23,5 meses</p><p class="fin-col__money" id="f-m-total">R$ 70.500,00</p></div>
+            <div class="fin-col fin-col--bad"><p class="fin-col__label"><i class="fdot fdot--bad"></i>Só juros, para o banco</p><p class="fin-col__num" id="f-t-int">6,8 meses</p><p class="fin-col__money" id="f-m-int">R$ 20.500,00</p></div>
+          </div>
+          <table class="sched">
+            <caption class="sr-only">As primeiras parcelas: quanto vai para juros e quanto abate a dívida</caption>
+            <thead><tr><th scope="col">Parcela</th><th scope="col">Juros</th><th scope="col">Abate a dívida</th><th scope="col">Saldo devedor</th><th scope="col">Horas de juros</th></tr></thead>
+            <tbody id="f-sched"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPLIT (surface-pairs, 2 de 2): lista de assinaturas com ícones reais e o impacto anual -->
+  <section class="section ground-surface" id="assinaturas" style="--hm: 2" aria-labelledby="subs-h">
+    <div class="wrap">
+      <div class="grid grid--top fill subs-grid">
+        <div class="span-5 subs-text">
+          <h2 id="subs-h">Assinaturas somadas em dias de trabalho por ano</h2>
+          <p class="t-lead">Marque o que você paga todo mês e adicione o que falta: academia, internet, plano de celular.</p>
+          <div class="impact" aria-live="polite">
+            <p class="impact__num" id="s-time">90,2 horas</p>
+            <p class="impact__line" id="s-line">por ano, ou R$ 1.579,20 em mensalidades.</p>
+            <dl class="trio trio--page">
+              <div><dt>Por mês</dt><dd id="s-month">7,5 h</dd></div>
+              <div><dt>Dias de jornada no ano</dt><dd id="s-days">11,3</dd></div>
+              <div><dt>Parte do salário</dt><dd id="s-share">4,4%</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="span-6 start-7 ui ui-tool panel-tool" data-tool="subs">
+          <div class="tool">
+            <div class="tool__head"><p class="tool__title">Mensalidades</p><span class="w-chip" id="s-count">4 marcadas</span></div>
+            <div class="subs-add">
+              <div class="field"><label for="s-name">Serviço</label><input id="s-name" type="text" autocomplete="off" placeholder="Academia"></div>
+              <div class="field"><label for="s-price">Valor por mês (R$)</label><input id="s-price" type="number" inputmode="decimal" min="0" step="0.1" placeholder="99,90"></div>
+              <button type="button" class="btn btn--secondary" id="s-add">Adicionar serviço</button>
             </div>
+            <p class="field__error" id="s-err" hidden>Escreva o nome do serviço e um valor maior que zero.</p>
+            <ul class="subs" id="subs-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            <div class="subs-layout">
-                <div class="card" style="margin-bottom: 0;">
-                    <div class="card-label">📋 Seus Serviços Mensais</div>
-                    <div id="subs-list"></div>
-                    <div class="add-sub-row">
-                        <input type="text" id="new-sub-name" placeholder="Nome do serviço">
-                        <input type="number" id="new-sub-price" placeholder="R$ 0,00">
-                        <button id="btn-add-sub" class="btn-icon">+</button>
-                    </div>
-                </div>
+  <!-- FAQ: o método, com a admissão (salário bruto, mês de 30 dias) -->
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Perguntas sobre o cálculo</h2>
+          <p class="t-lead">A conta inteira está no código aberto, para conferir linha por linha.</p>
+          <a class="link" href="https://github.com/igorgmnzmonte/WorthMyTime" target="_blank" rel="noopener">Ver o código no GitHub</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Como as horas do mês são calculadas?</h3><p>Num mês de 30 dias: 30 ÷ 7 × 5 dias na 5x2, 30 ÷ 7 × 6 na 6x1 e 15 plantões na 12x36, vezes as horas por dia.</p></div>
+          <div class="faq__item"><h3>O salário é bruto ou líquido?</h3><p>O que você digitar. Use o líquido para um retrato mais fiel: INSS, imposto de renda e vale-transporte não são descontados pela calculadora.</p></div>
+          <div class="faq__item"><h3>Como a parcela do financiamento é calculada?</h3><p>Pela Tabela Price: parcela = valor × juros × (1 + juros)<sup>n</sup> ÷ ((1 + juros)<sup>n</sup> − 1). O total pago menos o preço à vista são os juros.</p></div>
+          <div class="faq__item"><h3>De onde vêm os preços da comparação?</h3><p>São preços de lançamento no Brasil e nos EUA, e US$ 15 por hora é o valor padrão para o trabalhador americano. Mude os dois campos para comparar outros casos.</p></div>
+          <div class="faq__item"><h3>Meus dados saem do navegador?</h3><p>Não. Perfil e assinaturas ficam salvos no seu navegador. A página só conta visitas com o Google Analytics.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                <div class="impact-card">
-                    <div class="impact-label">⚡ Impacto Anual</div>
-                    <div id="total-sub-time" class="impact-number">0</div>
-                    <div class="impact-sublabel" id="sub-time-label">horas trabalhadas por ano</div>
-                    <hr class="impact-divider">
-                    <p id="sub-cost-money" class="impact-cost">Custo total: R$ 0,00 / ano</p>
-                </div>
-            </div>
-        </section>
+  <!-- CHAPTER: a extensão, mostrada como ela age numa loja (vitrine genérica, sem marca de loja) -->
+  <section class="section" id="extensao" aria-labelledby="ext-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ext-h">Extensão do Chrome que troca preços por horas</h2>
+        <p>Na Amazon, no Mercado Livre, na Shopee ou no AliExpress, cada preço ganha ao lado o tempo de trabalho com o seu perfil.</p>
+        <a class="link" href="https://github.com/igorgmnzmonte/WorthMyTimeExtension" target="_blank" rel="noopener">Instalar a extensão pelo GitHub</a>
+      </div>
+      <div class="ui browser" role="img" aria-label="Uma loja online com a extensão ativa: cada preço aparece também em horas de trabalho">
+        <div class="browser__bar" aria-hidden="true">
+          <span class="w-win__dots"><i></i><i></i><i></i></span>
+          <span class="browser__url">loja online · Fones de ouvido</span>
+          <span class="browser__ext"><img src="assets/icons/chrome.svg" alt="" width="16" height="16" data-icon="chrome">WorthMyTime ativo</span>
+        </div>
+        <div class="browser__grid" aria-hidden="true">
+          <div class="shop"><div class="shop__img shop__img--a"></div><p class="shop__name">Fone sem fio com cancelamento de ruído</p><p class="shop__price">R$ 249,90</p><p class="shop__time">14,3 horas de trabalho</p></div>
+          <div class="shop"><div class="shop__img shop__img--b"></div><p class="shop__name">Headphone over-ear dobrável</p><p class="shop__price">R$ 599,00</p><p class="shop__time">34,2 horas de trabalho</p></div>
+          <div class="shop"><div class="shop__img shop__img--c"></div><p class="shop__name">Caixa de som portátil à prova d'água</p><p class="shop__price">R$ 1.199,00</p><p class="shop__time">68,5 horas de trabalho</p></div>
+          <div class="shop"><div class="shop__img shop__img--d"></div><p class="shop__name">Fone esportivo com gancho</p><p class="shop__price">R$ 89,90</p><p class="shop__time">5,1 horas de trabalho</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <!-- ======== 5. EXTENSÃO CHROME ======== -->
-        <section id="extension" class="tab-content">
-            <div class="page-header">
-                <div class="page-eyebrow">// extensao_chrome</div>
-                <h2 class="page-title">Leve a Calculadora<br>para as Lojas</h2>
-            </div>
+</main>
 
-            <div class="ext-card">
-                <div class="ext-badge">✦ Beta disponível</div>
-                <div class="ext-title">Preços em tempo real,<br>direto no site da loja.</div>
-                <p class="ext-desc">A extensão substitui os preços pelos equivalentes em horas de trabalho automaticamente, enquanto você navega.</p>
-                <a href="https://github.com/igorgmnzmonte/WorthMyTimeExtension" target="_blank" class="ext-btn">
-                    Instalar Extensão →
-                </a>
-                <div class="ext-platforms">
-                    <span class="ext-platform-tag">Amazon</span>
-                    <span class="ext-platform-tag">Mercado Livre</span>
-                    <span class="ext-platform-tag">Shopee</span>
-                    <span class="ext-platform-tag">AliExpress</span>
-                </div>
-            </div>
-        </section>
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Calcule a próxima compra em horas</h2>
+        <p class="t-small muted">Grátis, sem cadastro e sem instalar nada.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#calculadora">Calcular em horas<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">W</span>WorthMyTime</a>
+          <p class="footer__lede">Preços, parcelas e mensalidades em horas de trabalho.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Ferramentas</h3><ul><li><a href="#calculadora">Calculadora</a></li><li><a href="#comparar">Comparação</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Contas</h3><ul><li><a href="#parcela">Parcelas</a></li><li><a href="#assinaturas">Assinaturas</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Extensão</h3><ul><li><a href="#extensao">Como funciona</a></li><li><a href="https://github.com/igorgmnzmonte/WorthMyTimeExtension" target="_blank" rel="noopener">Repositório</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Projeto</h3><ul><li><a href="#faq">Perguntas</a></li><li><a href="https://github.com/igorgmnzmonte/WorthMyTime" target="_blank" rel="noopener">Código aberto</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 WorthMyTime &nbsp; Licença MIT</span>
+        <div class="socials"></div>
+        <span class="credits">Nomes e logotipos de produtos são marcas de seus donos.</span>
+      </div>
+    </div>
+  </div>
+</footer>
 
-    </main>
-
-    <script>
-        // --- HAMBURGUER MENU (MOBILE) ---
-        const hamburgerBtn = document.getElementById('hamburger-btn');
-        const sidebarEl = document.querySelector('aside');
-        const overlayEl = document.getElementById('sidebar-overlay');
-
-        function toggleSidebar(open) {
-            const isOpen = open !== undefined ? open : !sidebarEl.classList.contains('open');
-            sidebarEl.classList.toggle('open', isOpen);
-            hamburgerBtn.classList.toggle('open', isOpen);
-            overlayEl.classList.toggle('visible', isOpen);
-            document.body.style.overflow = isOpen ? 'hidden' : '';
-        }
-        hamburgerBtn.addEventListener('click', () => toggleSidebar());
-        overlayEl.addEventListener('click', () => toggleSidebar(false));
-
-        // --- NAVEGAÇÃO ---
-        const tabBtns = document.querySelectorAll('.tab-btn');
-        const tabContents = document.querySelectorAll('.tab-content');
-
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                tabBtns.forEach(b => b.classList.remove('active'));
-                tabContents.forEach(c => c.classList.remove('active'));
-                btn.classList.add('active');
-                const target = btn.getAttribute('data-target');
-                document.getElementById(target).classList.add('active');
-                updateAllCalculations();
-                // Oculta perfil na aba extensão
-                document.getElementById('global-profile-banner').style.display = target === 'extension' ? 'none' : '';
-                // Fecha sidebar no mobile após navegar
-                if (window.innerWidth <= 768) toggleSidebar(false);
-            });
-        });
-
-        // --- SISTEMA GLOBAL SINCRONIZADO ---
-        const syncInputs = {
-            salary: document.getElementById('global-salary'),
-            escala: document.getElementById('global-escala'),
-            jornada: document.getElementById('global-jornada'),
-            formatoSelectors: document.querySelectorAll('.sync-formato')
-        };
-
-        let currentFormato = 'horas';
-
-        function getCurrentFormato() { return currentFormato; }
-
-        syncInputs.formatoSelectors.forEach(select => {
-            select.addEventListener('change', (e) => {
-                currentFormato = e.target.value;
-                syncInputs.formatoSelectors.forEach(s => s.value = currentFormato);
-                updateAllCalculations();
-            });
-        });
-
-        function getMonthlyHours() {
-            const escala = syncInputs.escala.value;
-            const jornada = parseFloat(syncInputs.jornada.value) || 8;
-            if (escala === '12x36') return (30 / 2) * jornada;
-            if (escala === '6x1')  return (30 / 7) * 6 * jornada;
-            return (30 / 7) * 5 * jornada;
-        }
-
-        function getHourlyWage() {
-            const salary = parseFloat(syncInputs.salary.value) || 0;
-            if (!salary) return 0;
-            return salary / getMonthlyHours();
-        }
-
-        function formatTime(totalHours, labelSuffix = "") {
-            const formato = getCurrentFormato();
-            const jornada = parseFloat(syncInputs.jornada.value) || 8;
-            if (formato === 'meses') {
-                const totalHoursPerMonth = getMonthlyHours();
-                return `${(totalHours / totalHoursPerMonth).toFixed(1)} meses${labelSuffix}`;
-            } else if (formato === 'dias') {
-                return `${(totalHours / jornada).toFixed(1)} dias${labelSuffix}`;
-            }
-            return `${totalHours.toFixed(1)} horas${labelSuffix}`;
-        }
-
-        function updateAllCalculations() {
-            calculateHome();
-            calculateComparison();
-            calculateFinancing();
-            calculateSubs();
-        }
-
-        [syncInputs.salary, syncInputs.escala, syncInputs.jornada].forEach(input => {
-            input.addEventListener('input', updateAllCalculations);
-        });
-
-        // --- 1. CALCULADORA RÁPIDA ---
-        document.getElementById('web-calc-btn').addEventListener('click', calculateHome);
-        function calculateHome() {
-            const price = parseFloat(document.getElementById('web-price').value);
-            const hourlyWage = getHourlyWage();
-            if (price && hourlyWage > 0) {
-                document.getElementById('time-result').textContent = formatTime(price / hourlyWage);
-                document.getElementById('web-result').classList.add('visible');
-            }
-        }
-
-        // --- 2. COMPARADOR GLOBAL ---
-        const productData = {
-            iphone: { priceBR: 7299, priceUS: 999 },
-            ps5:    { priceBR: 3900, priceUS: 499 },
-            nike:   { priceBR: 800,  priceUS: 115 },
-            bigmac: { priceBR: 35,   priceUS: 9   }
-        };
-        const selectProduct = document.getElementById('comp-product');
-        const customProductFields = document.getElementById('custom-product-fields');
-        const compUsWage = document.getElementById('comp-us-wage');
-
-        selectProduct.addEventListener('change', () => {
-            customProductFields.style.display = selectProduct.value === 'custom' ? 'flex' : 'none';
-            calculateComparison();
-        });
-
-        [document.getElementById('custom-price-br'), document.getElementById('custom-price-us'), compUsWage]
-            .forEach(i => i.addEventListener('input', calculateComparison));
-
-        document.getElementById('btn-reset-us').addEventListener('click', () => {
-            compUsWage.value = 15;
-            calculateComparison();
-        });
-
-        function calculateComparison() {
-            const hourlyWageBR = getHourlyWage();
-            let pBR = 0, pUS = 0;
-            if (selectProduct.value === 'custom') {
-                pBR = parseFloat(document.getElementById('custom-price-br').value) || 0;
-                pUS = parseFloat(document.getElementById('custom-price-us').value) || 0;
-            } else {
-                pBR = productData[selectProduct.value].priceBR;
-                pUS = productData[selectProduct.value].priceUS;
-            }
-
-            document.getElementById('br-price').textContent = pBR ? `R$ ${pBR.toLocaleString('pt-BR')}` : 'R$ --';
-            document.getElementById('us-price').textContent = pUS ? `$ ${pUS.toLocaleString('en-US')}` : '$ --';
-
-            if (!hourlyWageBR || !pBR || !pUS) return;
-
-            const brHours = pBR / hourlyWageBR;
-            const usHours = pUS / (parseFloat(compUsWage.value) || 15);
-
-            document.getElementById('br-time').textContent = formatTime(brHours);
-            document.getElementById('us-time').textContent = formatTime(usHours);
-
-            const mult = (brHours / usHours).toFixed(1);
-            const conclusionEl = document.getElementById('comp-conclusion');
-            conclusionEl.style.display = 'block';
-            if (mult > 1) {
-                conclusionEl.innerHTML = `Um brasileiro precisa trabalhar <strong>${mult}× mais</strong> para comprar o mesmo item que um americano.`;
-            } else if (mult < 1) {
-                conclusionEl.innerHTML = `Nesse caso, o brasileiro trabalha <strong>menos</strong> do que o americano para esse item.`;
-            } else {
-                conclusionEl.innerHTML = `O esforço de compra é <strong>idêntico</strong> entre os dois países.`;
-            }
-        }
-
-        // --- 3. ARMADILHA DA PARCELA ---
-        const finInputs = [
-            document.getElementById('fin-cash-price'),
-            document.getElementById('fin-down-payment'),
-            document.getElementById('fin-installments'),
-            document.getElementById('fin-interest-rate')
-        ];
-        finInputs.forEach(i => i.addEventListener('input', calculateFinancing));
-
-        function calculateFinancing() {
-            const hWage = getHourlyWage();
-            if (!hWage) return;
-
-            const cashPrice    = parseFloat(document.getElementById('fin-cash-price').value)    || 0;
-            const downPayment  = parseFloat(document.getElementById('fin-down-payment').value)  || 0;
-            const installments = parseInt  (document.getElementById('fin-installments').value)  || 1;
-            const rate         = parseFloat(document.getElementById('fin-interest-rate').value) / 100 || 0;
-
-            if (cashPrice <= 0) {
-                ['fin-time-cash', 'fin-time-financed', 'fin-time-lost'].forEach(id => {
-                    document.getElementById(id).textContent = '--';
-                });
-                return;
-            }
-
-            const principal = Math.max(0, cashPrice - downPayment);
-            let totalPaid = 0;
-
-            if (rate > 0 && principal > 0) {
-                const pmt = principal * (rate * Math.pow(1 + rate, installments)) / (Math.pow(1 + rate, installments) - 1);
-                totalPaid = (pmt * installments) + downPayment;
-            } else if (rate > 0 && principal === 0) {
-                totalPaid = downPayment;
-            } else {
-                totalPaid = cashPrice;
-            }
-
-            const totalInterest = Math.max(0, totalPaid - cashPrice);
-
-            document.getElementById('fin-total-price').textContent    = `R$ ${totalPaid.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
-            document.getElementById('fin-total-interest').textContent = `R$ ${totalInterest.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
-            document.getElementById('fin-time-cash').textContent      = formatTime(cashPrice    / hWage);
-            document.getElementById('fin-time-financed').textContent  = formatTime(totalPaid    / hWage);
-            document.getElementById('fin-time-lost').textContent      = formatTime(totalInterest / hWage);
-        }
-
-        // --- 4. RALO DE ASSINATURAS ---
-        let subscriptions = [
-            { name: "Netflix",       price: 55.90,  checked: false },
-            { name: "Spotify",       price: 21.90,  checked: false },
-            { name: "Amazon Prime",  price: 19.90,  checked: false },
-            { name: "Disney+",       price: 33.90,  checked: false }
-        ];
-
-        function renderSubs() {
-            document.getElementById('subs-list').innerHTML = subscriptions.map((sub, i) => `
-                <div class="sub-item">
-                    <div class="sub-check-wrap">
-                        <input type="checkbox" class="sub-check" data-index="${i}" id="sub-${i}" ${sub.checked ? 'checked' : ''}>
-                    </div>
-                    <label for="sub-${i}" class="sub-name">${sub.name}</label>
-                    <span class="sub-price">R$ ${sub.price.toFixed(2)}</span>
-                </div>
-            `).join('');
-
-            document.querySelectorAll('.sub-check').forEach(check => {
-                check.addEventListener('change', (e) => {
-                    subscriptions[e.target.getAttribute('data-index')].checked = e.target.checked;
-                    calculateSubs();
-                });
-            });
-        }
-
-        function calculateSubs() {
-            const hWage = getHourlyWage();
-            if (!hWage) return;
-            let totalM = 0;
-            subscriptions.forEach(sub => { if (sub.checked) totalM += sub.price; });
-            const hoursY = (totalM * 12) / hWage;
-
-            document.getElementById('total-sub-time').textContent = formatTime(hoursY);
-            const formato = getCurrentFormato();
-            let timeLabel = "horas trabalhadas por ano";
-            if (formato === 'dias')  timeLabel = "dias trabalhados por ano";
-            if (formato === 'meses') timeLabel = "meses trabalhados por ano";
-            document.getElementById('sub-time-label').textContent = timeLabel;
-            document.getElementById('sub-cost-money').textContent =
-                `Custo total: R$ ${(totalM * 12).toLocaleString('pt-BR', {minimumFractionDigits: 2})} / ano`;
-        }
-
-        document.getElementById('btn-add-sub').addEventListener('click', () => {
-            const nameInput  = document.getElementById('new-sub-name');
-            const priceInput = document.getElementById('new-sub-price');
-            if (nameInput.value.trim() && parseFloat(priceInput.value) > 0) {
-                subscriptions.push({ name: nameInput.value.trim(), price: parseFloat(priceInput.value), checked: true });
-                nameInput.value = '';
-                priceInput.value = '';
-                renderSubs();
-                calculateSubs();
-            }
-        });
-
-        // Inicialização
-        currentFormato = 'horas';
-        syncInputs.formatoSelectors.forEach(s => s.value = 'horas');
-        renderSubs();
-        updateAllCalculations();
-    </script>
+<script src="app.js" defer></script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
 </body>
 </html>
