@@ -4,31 +4,35 @@
 ![Badge HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
 ![Badge CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
 ![Badge JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![Badge Zero Dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-06525c)
 
 > **Pare de gastar dinheiro. Comece a gastar o seu tempo de forma consciente.**
 
-O **WorthMyTime** é um painel financeiro interativo que converte preços, financiamentos e assinaturas na única moeda que você não pode recuperar: **o seu tempo de vida**. Ao invés de perguntar "isso cabe no meu bolso?", a ferramenta faz você se perguntar "quantos meses da minha vida estou disposto a trabalhar por isso?".
+O **WorthMyTime** é uma calculadora que converte preços, financiamentos e assinaturas na única moeda que você não pode recuperar: **o seu tempo de vida**. Em vez de perguntar "isso cabe no meu bolso?", ela faz você perguntar "quantas horas da minha vida estou disposto a trabalhar por isso?".
+
+![Página inicial do WorthMyTime](share.jpg)
 
 ---
 
 ## 🎯 O Problema
 
-Muitas calculadoras financeiras mostram o impacto dos juros no seu saldo bancário, mas falham em gerar um verdadeiro choque de realidade. As pessoas têm dificuldade de visualizar o que significa pagar R$ 10.000 de juros, mas entendem perfeitamente o que significa **trabalhar 3 meses de graça para o banco**.
+Muitas calculadoras financeiras mostram o impacto dos juros no saldo bancário, mas não geram um choque de realidade. É difícil visualizar o que significa pagar R$ 20.500 de juros num carro; é fácil entender o que significa **trabalhar 6,8 meses de graça para o banco**.
 
 ## ✨ Funcionalidades
 
-O painel é dividido em módulos projetados para diferentes contextos de consumo:
+Tudo parte de um **perfil** preenchido uma vez: salário mensal, escala (5x2, 6x1 ou 12x36), horas por dia e a unidade em que o tempo aparece (horas, dias ou meses). O perfil vale para todas as ferramentas da página e fica salvo no seu navegador.
 
-* **⏱️ Calculadora Rápida:** Converta o preço de um produto avulso (como um celular ou uma roupa) em horas, dias ou meses trabalhados, baseado na sua escala (5x2, 6x1, 12x36) e salário reais.
-* **🌍 Choque de Realidade Global:** Compare o seu poder de compra com o de trabalhadores em outros países. Descubra quantas vezes mais você precisa trabalhar para comprar itens globais (iPhone, PS5) em relação à média americana.
-* **💳 A Armadilha da Parcela:** Simule financiamentos usando juros compostos (Tabela Price). O sistema separa o "Custo do Bem" do "Custo dos Juros", mostra as primeiras parcelas (juros, amortização e saldo) e quanto tempo da sua vida vai para o banco.
-* **💸 O Ralo das Assinaturas:** Cadastre suas despesas recorrentes (Netflix, Academia, Internet). O dashboard calcula o impacto somado ao longo de um ano e revela quantos dias de trabalho anuais são sugados apenas por mensalidades.
+* **⏱️ Calculadora rápida:** digite um preço e veja quanto tempo de trabalho ele custa, em horas, dias de jornada e meses, e que porcentagem do seu salário mensal ele representa. Atalhos para iPhone 15 Pro, PlayStation 5, Nike Air Force 1 e combo Big Mac.
+* **🌍 Comparação com os EUA:** quantas vezes mais um brasileiro trabalha pelo mesmo produto que um americano ganhando US$ 15 por hora (valor editável). Escolha "Outro produto" para comparar preços atuais.
+* **💳 A armadilha da parcela:** simule um financiamento pela Tabela Price com valor à vista, entrada, parcelas e juros ao mês. A barra separa o tempo que paga o bem do tempo que fica com o banco, e a tabela mostra as primeiras parcelas: juros, quanto abate a dívida, saldo devedor e horas de trabalho só de juros.
+* **💸 O ralo das assinaturas:** marque o que você paga todo mês, adicione ou remova serviços e veja o total em tempo de trabalho por ano, por mês, em dias de jornada e em porcentagem do salário. Cada serviço mostra o seu próprio custo anual em horas.
+* **🧩 Extensão para o Chrome:** mostra o tempo de trabalho ao lado de cada preço enquanto você navega na Amazon, no Mercado Livre, na Shopee ou no AliExpress. Código em [WorthMyTimeExtension](https://github.com/igorgmnzmonte/WorthMyTimeExtension).
 
 ---
 
 ## 🚀 Como Executar o Projeto
 
-O **WorthMyTime** segue a filosofia *Zero Dependencies*: nada de npm, build ou servidor de aplicação. Tudo roda no navegador, e o perfil e as assinaturas ficam salvos no `localStorage`.
+O **WorthMyTime** segue a filosofia *Zero Dependencies*: nada de npm, build ou backend. Tudo roda no navegador.
 
 1. **Clone o repositório:**
    ```bash
@@ -39,45 +43,75 @@ O **WorthMyTime** segue a filosofia *Zero Dependencies*: nada de npm, build ou s
    ```bash
    python3 -m http.server 8000
    ```
-3. Abra `http://localhost:8000` no navegador. No GitHub Pages funciona sem nenhuma configuração.
+3. **Abra** `http://localhost:8000` no navegador.
 
-> As calculadoras em si (`app.js`) funcionam até abrindo o `index.html` direto, mas o menu do celular e as animações precisam do servidor.
+Para publicar, o GitHub Pages serve a pasta como está, sem configuração.
+
+> As calculadoras (`app.js`) funcionam até abrindo o `index.html` direto, mas o menu do celular e as animações precisam do servidor.
 
 ## 🗂️ Estrutura
 
 ```
-index.html   a página: hero, calculadora com perfil, comparação, financiamento, assinaturas, extensão, perguntas
-app.js       a lógica das quatro ferramentas (Tabela Price, conversão de tempo, persistência)
-app.css      a interface das ferramentas
-assets/      o sistema de design: grade, tipografia, botões, movimento, fundo do hero e o contador animado
-favicon.svg
+index.html    a página: abertura, calculadora com perfil, comparação, financiamento,
+              assinaturas, perguntas, extensão e fechamento
+app.js        a lógica das ferramentas: conversão de tempo, Tabela Price, persistência
+app.css       a interface das ferramentas
+assets/       o sistema de design: grade, tipografia, botões, movimento,
+              o fundo animado da abertura e o contador dos números
+favicon.svg   ícone da aba
+share.jpg     imagem de prévia para links compartilhados
 ```
 
-## 🛠️ Tecnologias Utilizadas
-* **HTML5:** estrutura semântica, rótulos visíveis em todos os campos, navegação por teclado.
-* **CSS3 (Vanilla):** sistema de design com tokens, uma seção por tela, responsivo de 320px a telas largas, `prefers-reduced-motion` respeitado.
-* **JavaScript (Vanilla):** cálculo de juros compostos (Tabela Price), conversão em horas, dias e meses, e estado sincronizado entre as ferramentas.
-* **Tipografia:** Gabarito, Figtree e DM Mono (Google Fonts).
+## 🎨 Design
 
-## 📐 Matemática por trás da "Armadilha da Parcela"
-Para garantir a precisão do custo do financiamento, o sistema utiliza a fórmula da Tabela Price (Sistema Francês de Amortização), padrão na maioria dos financiamentos:
+* **Uma seção por tela:** cada ferramenta ocupa exatamente uma tela no desktop, com as mesmas margens do topo ao rodapé.
+* **Paleta:** verde-petróleo `#06525c` sobre papel claro `#f7f9f8`, com verde e vermelho reservados para "o que paga o bem" e "o que vai para o banco".
+* **Tipografia:** Gabarito nos títulos, Figtree no texto, DM Mono nos valores.
+* **Movimento com propósito:** a abertura entra uma vez ao carregar, os números da comparação rolam como um odômetro, e botões e links respondem ao cursor. Com `prefers-reduced-motion`, tudo fica parado.
+* **Responsivo e acessível:** testado de 320px a telas largas, com rótulos visíveis em todos os campos, navegação por teclado e contraste conferido.
 
-A prestação é `PMT = P × i × (1 + i)^n ÷ ((1 + i)^n − 1)`. O cálculo determina a prestação mensal fixa, multiplicando-a pelo prazo total para extrair a diferença exata entre o valor do bem e o montante pago em juros, convertendo esse saldo final em horas de trabalho do usuário.
+## 📐 A matemática
+
+**Horas de trabalho por mês**, considerando um mês de 30 dias:
+
+| Escala | Dias trabalhados no mês |
+| --- | --- |
+| 5x2 | 30 ÷ 7 × 5 ≈ 21,4 |
+| 6x1 | 30 ÷ 7 × 6 ≈ 25,7 |
+| 12x36 | 15 plantões |
+
+O valor da sua hora é `salário ÷ (dias × horas por dia)`, e o custo de qualquer coisa em tempo é `preço ÷ valor da hora`. Com R$ 3.000 na escala 5x2 e 8 horas por dia, a hora vale R$ 17,50.
+
+**Tabela Price** (Sistema Francês de Amortização), padrão na maioria dos financiamentos:
+
+```
+PMT = P × i × (1 + i)^n ÷ ((1 + i)^n − 1)
+```
+
+`P` é o valor financiado (à vista menos a entrada), `i` os juros ao mês e `n` o número de parcelas. O total pago é `PMT × n + entrada`, e os juros são o total pago menos o preço à vista. Em cada parcela, os juros do mês incidem sobre o saldo devedor e o restante abate a dívida.
+
+Exemplo: um carro de R$ 50.000 em 48 parcelas a 1,5% ao mês sai por R$ 70.500. São R$ 20.500 de juros, ou 6,8 meses de trabalho com o perfil acima.
+
+> O salário que você digita é usado como está. Use o líquido para um retrato mais fiel: INSS, imposto de renda e vale-transporte não são descontados.
+
+## 🔒 Privacidade
+
+O perfil e as assinaturas ficam salvos só no `localStorage` do seu navegador. Nenhum valor digitado é enviado a servidor algum. A página usa o Google Analytics apenas para contar visitas.
 
 ## 🤝 Como Contribuir
-Contribuições são muito bem-vindas! Se você tem ideias para novas calculadoras (ex: "Aluguel vs. Compra" ou "Custo do Deslocamento") ou quer ajudar no desenvolvimento da Extensão para Chrome:
 
-1. Faça um Fork do projeto.
+Contribuições são muito bem-vindas! Se você tem ideias para novas calculadoras (ex.: "Aluguel vs. Compra" ou "Custo do Deslocamento") ou quer ajudar na extensão para Chrome:
 
-2. Crie uma nova branch com a sua feature: git checkout -b minha-nova-feature
-
-3. Salve suas mudanças e faça o commit: git commit -m 'feat: Adiciona nova calculadora'
-
-4. Envie para o seu repositório: git push origin minha-nova-feature
-
+1. Faça um fork do projeto.
+2. Crie uma branch com a sua feature: `git checkout -b minha-nova-feature`
+3. Faça o commit das mudanças: `git commit -m 'feat: adiciona nova calculadora'`
+4. Envie para o seu repositório: `git push origin minha-nova-feature`
 5. Abra um Pull Request.
 
 ## 📄 Licença
-Este projeto está sob a licença MIT. Veja o arquivo LICENSE para mais detalhes. Você é livre para usar, modificar e distribuir.
+
+Este projeto está sob a licença MIT. Você é livre para usar, modificar e distribuir.
+
+Nomes e logotipos de produtos citados (Netflix, Spotify, Chrome e outros) são marcas de seus donos.
 
 Desenvolvido com ☕ e foco em educação financeira.
