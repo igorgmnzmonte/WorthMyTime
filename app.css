@@ -140,7 +140,7 @@
 .fdot--good { background: var(--good); } .fdot--mid { background: #c58a14; } .fdot--bad { background: var(--bad); }
 
 .sched { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
-.sched th, .sched td { padding: 10px 12px 10px 0; text-align: left; border-bottom: 1px solid var(--u-line); white-space: nowrap; }
+.sched th, .sched td { padding: 8px 12px 8px 0; text-align: left; border-bottom: 1px solid var(--u-line); white-space: nowrap; }
 .sched thead th { font-size: var(--t-small); font-weight: 500; color: var(--u-muted); }
 .sched td, .sched tbody th { font-family: var(--font-mono); font-weight: 400; }
 .sched td:last-child { color: var(--bad); }
@@ -151,7 +151,7 @@
 @media (min-width: 1024px) {
   .subs-grid > .panel-tool { align-self: stretch; display: flex; min-height: 0; }
   .subs-grid > .panel-tool > .tool { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .subs-grid .subs { flex: 1 1 0; min-height: 0; overflow: auto; }
+  .subs-grid .subs { flex: 1 0 auto; }
   .subs-grid .subs { max-height: none; align-content: start; }
 }
 .subs-text { display: grid; gap: var(--s-5); align-content: start; }
@@ -181,9 +181,9 @@
 .browser__bar { display: flex; align-items: center; gap: var(--s-4); height: 48px; padding: 0 var(--s-4); border-bottom: 1px solid var(--u-line); font-size: 13px; }
 .browser__url { flex: 1; min-width: 0; height: 30px; display: flex; align-items: center; padding: 0 var(--s-3); border-radius: 99px; background: var(--u-surface); color: var(--u-muted); white-space: nowrap; overflow: hidden; }
 .browser__ext { display: inline-flex; align-items: center; gap: var(--s-2); height: 30px; padding: 0 var(--s-3); border-radius: 99px; background: var(--good-soft); color: #0b5e45; font-weight: 500; white-space: nowrap; }
-.browser__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); padding: var(--s-6); }
+.browser__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); padding: var(--s-5) var(--s-6); }
 .shop { display: grid; gap: var(--s-2); align-content: start; }
-.shop__img { aspect-ratio: 4 / 3; border-radius: var(--r-md); background: var(--u-surface); position: relative; overflow: hidden; }
+.shop__img { aspect-ratio: 16 / 10; border-radius: var(--r-md); background: var(--u-surface); position: relative; overflow: hidden; }
 /* um fone desenhado com formas simples, um por produto, só para a vitrine */
 .shop__img::before { content: ""; position: absolute; left: 50%; top: 50%; width: 42%; aspect-ratio: 1; transform: translate(-50%, -46%); border-radius: 50% 50% 0 0;
   border: 10px solid #10272b; border-bottom: 0; }
@@ -224,3 +224,17 @@
   .nav:not(.is-open) .nav__actions { display: none; }
   .nav:not(.is-open) .nav__toggle { margin-left: auto; }
 }
+
+/* notebooks com tela baixa (1366x768, 1280x720): a seção mantém no mínimo uma tela, mas cresce quando o
+   conteúdo não cabe, como o sistema já faz entre 640 e 1279px. Nada é cortado. */
+@media (min-width: 1280px) {
+  main > :is(section, .section):not(.hero, .section--hero) {
+    height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh);
+    display: flex; flex-direction: column;
+  }
+  main > :is(section, .section):not(.hero, .section--hero) > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+}
+/* as caixas que preenchem a tela crescem até o rodapé da seção, mas nunca ficam menores que o próprio conteúdo */
+main .wrap > .app.ui.fill, main .wrap > .subs-grid.fill { flex: 1 0 auto; min-height: auto; }
+.app > .app__pane { overflow: visible; }
+.subs-grid .subs { min-height: auto; overflow: visible; }
