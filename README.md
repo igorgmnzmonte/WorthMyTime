@@ -21,36 +21,48 @@ O painel é dividido em módulos projetados para diferentes contextos de consumo
 
 * **⏱️ Calculadora Rápida:** Converta o preço de um produto avulso (como um celular ou uma roupa) em horas, dias ou meses trabalhados, baseado na sua escala (5x2, 6x1, 12x36) e salário reais.
 * **🌍 Choque de Realidade Global:** Compare o seu poder de compra com o de trabalhadores em outros países. Descubra quantas vezes mais você precisa trabalhar para comprar itens globais (iPhone, PS5) em relação à média americana.
-* **💳 A Armadilha da Parcela:** Simule financiamentos usando juros compostos (Tabela Price). O sistema separa o "Custo do Bem" do "Custo dos Juros", mostrando exatamente quanto tempo da sua vida você perderá pagando o banco.
+* **💳 A Armadilha da Parcela:** Simule financiamentos usando juros compostos (Tabela Price). O sistema separa o "Custo do Bem" do "Custo dos Juros", mostra as primeiras parcelas (juros, amortização e saldo) e quanto tempo da sua vida vai para o banco.
 * **💸 O Ralo das Assinaturas:** Cadastre suas despesas recorrentes (Netflix, Academia, Internet). O dashboard calcula o impacto somado ao longo de um ano e revela quantos dias de trabalho anuais são sugados apenas por mensalidades.
 
 ---
 
 ## 🚀 Como Executar o Projeto
 
-O **WorthMyTime** foi construído com a filosofia *Zero Dependencies* (Zero Dependências). Ele roda puramente no lado do cliente, sem necessidade de servidores, bancos de dados ou compiladores.
+O **WorthMyTime** segue a filosofia *Zero Dependencies*: nada de npm, build ou servidor de aplicação. Tudo roda no navegador, e o perfil e as assinaturas ficam salvos no `localStorage`.
 
 1. **Clone o repositório:**
    ```bash
-   git clone [https://github.com/seu-usuario/worthmytime.git](https://github.com/seu-usuario/worthmytime.git)
-2. Navegue até o diretório:
-
+   git clone https://github.com/igorgmnzmonte/WorthMyTime.git
+   cd WorthMyTime
+   ```
+2. **Sirva a pasta por HTTP** (os scripts de interface são módulos ES, que o navegador não carrega por `file://`):
    ```bash
-   cd worthmytime
-3. Abra o painel:
-  Basta dar um duplo clique no arquivo index.html ou abri-lo diretamente em qualquer navegador moderno (Chrome, Firefox, Safari, Edge).
+   python3 -m http.server 8000
+   ```
+3. Abra `http://localhost:8000` no navegador. No GitHub Pages funciona sem nenhuma configuração.
+
+> As calculadoras em si (`app.js`) funcionam até abrindo o `index.html` direto, mas o menu do celular e as animações precisam do servidor.
+
+## 🗂️ Estrutura
+
+```
+index.html   a página: hero, calculadora com perfil, comparação, financiamento, assinaturas, extensão, perguntas
+app.js       a lógica das quatro ferramentas (Tabela Price, conversão de tempo, persistência)
+app.css      a interface das ferramentas
+assets/      o sistema de design: grade, tipografia, botões, movimento, fundo do hero e o contador animado
+favicon.svg
+```
 
 ## 🛠️ Tecnologias Utilizadas
-* **HTML5:** Estrutura semântica e acessível.
-
-* **CSS3 (Vanilla):** Sistema de design responsivo com variáveis globais (:root), animações suaves e tipografia moderna do sistema operacional.
-
-* **JavaScript (Vanilla):** Lógica matemática para conversão de tempo, cálculo de juros compostos (Tabela Price) e manipulação do DOM em tempo real com estados sincronizados.
+* **HTML5:** estrutura semântica, rótulos visíveis em todos os campos, navegação por teclado.
+* **CSS3 (Vanilla):** sistema de design com tokens, uma seção por tela, responsivo de 320px a telas largas, `prefers-reduced-motion` respeitado.
+* **JavaScript (Vanilla):** cálculo de juros compostos (Tabela Price), conversão em horas, dias e meses, e estado sincronizado entre as ferramentas.
+* **Tipografia:** Gabarito, Figtree e DM Mono (Google Fonts).
 
 ## 📐 Matemática por trás da "Armadilha da Parcela"
 Para garantir a precisão do custo do financiamento, o sistema utiliza a fórmula da Tabela Price (Sistema Francês de Amortização), padrão na maioria dos financiamentos:
 
-O cálculo determina a prestação mensal fixa, multiplicando-a pelo prazo total para extrair a diferença exata entre o valor do bem e o montante pago em juros, convertendo esse saldo final em horas de trabalho do usuário.
+A prestação é `PMT = P × i × (1 + i)^n ÷ ((1 + i)^n − 1)`. O cálculo determina a prestação mensal fixa, multiplicando-a pelo prazo total para extrair a diferença exata entre o valor do bem e o montante pago em juros, convertendo esse saldo final em horas de trabalho do usuário.
 
 ## 🤝 Como Contribuir
 Contribuições são muito bem-vindas! Se você tem ideias para novas calculadoras (ex: "Aluguel vs. Compra" ou "Custo do Deslocamento") ou quer ajudar no desenvolvimento da Extensão para Chrome:
