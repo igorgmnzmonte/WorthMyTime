@@ -20,11 +20,12 @@ Muitas calculadoras financeiras mostram o impacto dos juros no saldo bancário, 
 
 ## ✨ Funcionalidades
 
-Tudo parte de um **perfil** preenchido uma vez: salário mensal, escala (5x2, 6x1 ou 12x36), horas por dia e a unidade em que o tempo aparece (horas, dias ou meses). O perfil vale para todas as ferramentas da página e fica salvo no seu navegador.
+Tudo parte de um **perfil** preenchido uma vez: salário mensal, escala (5x2, 6x1 ou 12x36), horas por dia, o trajeto de ida e volta e a unidade em que o tempo aparece (horas, dias ou meses). Com o trajeto preenchido, a página usa a sua **hora real**: o tempo no ônibus ou no trânsito também é tempo dado ao trabalho. O perfil vale para todas as ferramentas da página e fica salvo no seu navegador.
 
-* **⏱️ Calculadora rápida:** digite um preço e veja quanto tempo de trabalho ele custa, em horas, dias de jornada e meses, e que porcentagem do seu salário mensal ele representa. Atalhos para iPhone 15 Pro, PlayStation 5, Nike Air Force 1 e combo Big Mac.
+* **⏱️ Calculadora rápida:** digite um preço e veja quanto tempo de trabalho ele custa, em horas, dias de jornada e meses, e que porcentagem do seu salário mensal ele representa. Atalhos para iPhone 15 Pro, PlayStation 5, Nike Air Force 1 e combo Big Mac. O resultado vira um **card para os Stories** (1080 × 1920), desenhado no navegador; por padrão sem o preço, porque preço e horas juntos revelam quanto vale a sua hora.
 * **🌍 Comparação com os EUA:** quantas vezes mais um brasileiro trabalha pelo mesmo produto que um americano ganhando US$ 15 por hora (valor editável). Escolha "Outro produto" para comparar preços atuais.
-* **💳 A armadilha da parcela:** simule um financiamento pela Tabela Price com valor à vista, entrada, parcelas e juros ao mês. A barra separa o tempo que paga o bem do tempo que fica com o banco, e a tabela mostra as primeiras parcelas: juros, quanto abate a dívida, saldo devedor e horas de trabalho só de juros.
+* **💳 A armadilha da parcela:** simule um financiamento pela Tabela Price ou pelo SAC com valor à vista, entrada, parcelas e juros ao mês. A barra separa o tempo que paga o bem do tempo que fica com o banco, a página compara os dois sistemas em horas, e a tabela mostra as primeiras parcelas: juros, quanto abate a dívida, saldo devedor e horas de trabalho só de juros.
+* **🏷️ Os juros do "sem juros":** digite o preço à vista, o número de parcelas e o valor de cada uma, e veja a taxa embutida no parcelado, ao mês e ao ano, e quanto ela custa em horas. Com o rendimento da sua aplicação, a página diz se compensa pagar à vista ou parcelar.
 * **💸 O ralo das assinaturas:** marque o que você paga todo mês, adicione ou remova serviços e veja o total em tempo de trabalho por ano, por mês, em dias de jornada e em porcentagem do salário. Cada serviço mostra o seu próprio custo anual em horas.
 * **🧩 Extensão para o Chrome:** mostra o tempo de trabalho ao lado de cada preço enquanto você navega na Amazon, no Mercado Livre, na Shopee ou no AliExpress. Código em [WorthMyTimeExtension](https://github.com/igorgmnzmonte/WorthMyTimeExtension).
 
@@ -45,17 +46,25 @@ O **WorthMyTime** segue a filosofia *Zero Dependencies*: nada de npm, build ou b
    ```
 3. **Abra** `http://localhost:8000` no navegador.
 
+Para rodar os testes da matemática (Node 22 ou mais novo, sem instalar nada):
+
+```bash
+node --test
+```
+
 Para publicar, o GitHub Pages serve a pasta como está, sem configuração.
 
-> As calculadoras (`app.js`) funcionam até abrindo o `index.html` direto, mas o menu do celular e as animações precisam do servidor.
 
 ## 🗂️ Estrutura
 
 ```
 index.html    a página: abertura, calculadora com perfil, comparação, financiamento,
-              assinaturas, perguntas, extensão e fechamento
-app.js        a lógica das ferramentas: conversão de tempo, Tabela Price, persistência
+              sem juros, assinaturas, perguntas, extensão e fechamento
+core/calc.js  a matemática em funções puras: horas do mês, Price, SAC, taxa implícita
+app.js        a interface das ferramentas: eventos, desenho dos resultados, persistência
+share.js      o card para os Stories, desenhado com a API de Canvas
 app.css       a interface das ferramentas
+tests/        os testes da matemática (node --test)
 assets/       o sistema de design: grade, tipografia, botões, movimento,
               o fundo animado da abertura e o contador dos números
 favicon.svg   ícone da aba
@@ -80,7 +89,7 @@ share.jpg     imagem de prévia para links compartilhados
 | 6x1 | 30 ÷ 7 × 6 ≈ 25,7 |
 | 12x36 | 15 plantões |
 
-O valor da sua hora é `salário ÷ (dias × horas por dia)`, e o custo de qualquer coisa em tempo é `preço ÷ valor da hora`. Com R$ 3.000 na escala 5x2 e 8 horas por dia, a hora vale R$ 17,50.
+O valor da sua hora é `salário ÷ (dias × (horas por dia + trajeto))`, e o custo de qualquer coisa em tempo é `preço ÷ valor da hora`. Com R$ 3.000 na escala 5x2 e 8 horas por dia, a hora vale R$ 17,50; com 80 minutos de trajeto por dia, a hora real cai para R$ 15,00.
 
 **Tabela Price** (Sistema Francês de Amortização), padrão na maioria dos financiamentos:
 
@@ -91,6 +100,10 @@ PMT = P × i × (1 + i)^n ÷ ((1 + i)^n − 1)
 `P` é o valor financiado (à vista menos a entrada), `i` os juros ao mês e `n` o número de parcelas. O total pago é `PMT × n + entrada`, e os juros são o total pago menos o preço à vista. Em cada parcela, os juros do mês incidem sobre o saldo devedor e o restante abate a dívida.
 
 Exemplo: um carro de R$ 50.000 em 48 parcelas a 1,5% ao mês sai por R$ 70.500. São R$ 20.500 de juros, ou 6,8 meses de trabalho com o perfil acima.
+
+**SAC** (Sistema de Amortização Constante): a dívida cai `P ÷ n` todo mês e os juros incidem sobre o saldo, então a parcela começa maior e diminui. No mesmo carro, a primeira parcela é R$ 1.791,67 e os juros somam R$ 18.375, R$ 2.125 a menos que na Price (121 horas).
+
+**Taxa implícita do "sem juros":** a taxa `i` em que o valor presente das parcelas é igual ao preço à vista, `à vista = parcela × (1 − (1 + i)^−n) ÷ i`, encontrada por bisseção. R$ 1.799 à vista ou 10× de R$ 199,90 esconde 1,96% ao mês, ou 26,3% ao ano. Se a sua aplicação rende menos que isso, pague à vista.
 
 > O salário que você digita é usado como está. Use o líquido para um retrato mais fiel: INSS, imposto de renda e vale-transporte não são descontados.
 
