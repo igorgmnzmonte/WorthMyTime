@@ -65,3 +65,17 @@ export function impliedRate(cash, pmt, n, upfront = false) {
 
 /** Taxa ao mês para taxa ao ano. */
 export const yearly = (monthly) => (1 + monthly) ** 12 - 1;
+
+/** Custo anual de um carro: combustível, depreciação, custos fixos do ano (IPVA, seguro) e mensais (manutenção, estacionamento). */
+export function carCost({ value = 0, kmMonth = 0, kmPerL = 0, fuel = 0, fixedYear = 0, monthly = 0, depreciation = 0 }) {
+  const fuelYear = kmPerL > 0 ? ((kmMonth * 12) / kmPerL) * fuel : 0;
+  const deprYear = value * depreciation;
+  const parts = { fuel: fuelYear, depreciation: deprYear, fixed: fixedYear, monthly: monthly * 12 };
+  return { ...parts, total: parts.fuel + parts.depreciation + parts.fixed + parts.monthly };
+}
+
+/** A velocidade real (Ivan Illich): km rodados ÷ (horas dirigindo + horas trabalhando para pagar o carro). */
+export const realSpeed = (kmYear, driveHours, workHours) => {
+  const t = driveHours + workHours;
+  return t > 0 ? kmYear / t : 0;
+};

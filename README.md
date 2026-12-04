@@ -20,14 +20,16 @@ Muitas calculadoras financeiras mostram o impacto dos juros no saldo bancário, 
 
 ## ✨ Funcionalidades
 
-Tudo parte de um **perfil** preenchido uma vez: salário mensal, escala (5x2, 6x1 ou 12x36), horas por dia, o trajeto de ida e volta e a unidade em que o tempo aparece (horas, dias ou meses). Com o trajeto preenchido, a página usa a sua **hora real**: o tempo no ônibus ou no trânsito também é tempo dado ao trabalho. O perfil vale para todas as ferramentas da página e fica salvo no seu navegador.
+Tudo parte de um **perfil** preenchido uma vez: salário mensal (líquido, ou bruto CLT, que a página converte em líquido pelas tabelas de 2026), escala (5x2, 6x1 ou 12x36), horas por dia, o trajeto de ida e volta e a unidade em que o tempo aparece (horas, dias ou meses). Com o trajeto preenchido, a página usa a sua **hora real**: o tempo no ônibus ou no trânsito também é tempo dado ao trabalho. O perfil vale para todas as ferramentas da página e fica salvo no seu navegador.
 
 * **⏱️ Calculadora rápida:** digite um preço e veja quanto tempo de trabalho ele custa, em horas, dias de jornada e meses, e que porcentagem do seu salário mensal ele representa. Atalhos para iPhone 15 Pro, PlayStation 5, Nike Air Force 1 e combo Big Mac. O resultado vira um **card para os Stories** (1080 × 1920), desenhado no navegador; por padrão sem o preço, porque preço e horas juntos revelam quanto vale a sua hora.
 * **🌍 Comparação com os EUA:** quantas vezes mais um brasileiro trabalha pelo mesmo produto que um americano ganhando US$ 15 por hora (valor editável). Escolha "Outro produto" para comparar preços atuais.
 * **💳 A armadilha da parcela:** simule um financiamento pela Tabela Price ou pelo SAC com valor à vista, entrada, parcelas e juros ao mês. A barra separa o tempo que paga o bem do tempo que fica com o banco, a página compara os dois sistemas em horas, e a tabela mostra as primeiras parcelas: juros, quanto abate a dívida, saldo devedor e horas de trabalho só de juros.
 * **🏷️ Os juros do "sem juros":** digite o preço à vista, o número de parcelas e o valor de cada uma, e veja a taxa embutida no parcelado, ao mês e ao ano, e quanto ela custa em horas. Com o rendimento da sua aplicação, a página diz se compensa pagar à vista ou parcelar.
 * **💸 O ralo das assinaturas:** marque o que você paga todo mês, adicione ou remova serviços e veja o total em tempo de trabalho por ano, por mês, em dias de jornada e em porcentagem do salário. Cada serviço mostra o seu próprio custo anual em horas.
-* **🧩 Extensão para o Chrome:** mostra o tempo de trabalho ao lado de cada preço enquanto você navega na Amazon, no Mercado Livre, na Shopee ou no AliExpress. Código em [WorthMyTimeExtension](https://github.com/igorgmnzmonte/WorthMyTimeExtension).
+* **⏳ Lista de espera de 72 horas:** anote o que deu vontade de comprar e volte em três dias. Se ainda quiser, compre; se desistir, as horas de trabalho que a compra custaria entram no placar de **horas resgatadas**.
+* **🚗 A velocidade real do carro:** combustível, IPVA, seguro, manutenção e perda de valor viram horas de trabalho, somadas às horas ao volante. Os quilômetros do ano divididos por esse total dão a velocidade real, num mostrador comparado com andar a pé e de bicicleta.
+* **🧩 Extensão para o Chrome:** mostra o tempo de trabalho ao lado de cada preço na Amazon, no Mercado Livre, na Shopee, no AliExpress e, com permissão, em qualquer loja; sugere esperar 72 horas ao abrir o carrinho; e copia o perfil deste site. Código em [WorthMyTimeExtension](https://github.com/igorgmnzmonte/WorthMyTimeExtension).
 
 ---
 
@@ -60,11 +62,17 @@ Para publicar, o GitHub Pages serve a pasta como está, sem configuração.
 ```
 index.html    a página: abertura, calculadora com perfil, comparação, financiamento,
               sem juros, assinaturas, perguntas, extensão e fechamento
-core/calc.js  a matemática em funções puras: horas do mês, Price, SAC, taxa implícita
-app.js        a interface das ferramentas: eventos, desenho dos resultados, persistência
-share.js      o card para os Stories, desenhado com a API de Canvas
+app.js        monta as ferramentas presentes na página
+core/         funções puras, sem DOM, testadas com node --test
+  calc.js       horas do mês, valor da hora, Price, SAC, taxa implícita, custo do carro
+  tax.js        INSS e IRRF de 2026: do bruto CLT ao líquido
+  wait.js       a contagem das 72 horas
+  format.js     reais, porcentagens e números em pt-BR
+state/store.js o estado no localStorage: pub/sub, versão e migração de formatos antigos
+tools/        uma ferramenta por arquivo, cada uma com mount(store): perfil, calculadora,
+              comparação, financiamento, sem juros, assinaturas, espera, carro e o card
 app.css       a interface das ferramentas
-tests/        os testes da matemática (node --test)
+tests/        os testes da matemática
 assets/       o sistema de design: grade, tipografia, botões, movimento,
               o fundo animado da abertura e o contador dos números
 favicon.svg   ícone da aba
@@ -101,15 +109,19 @@ PMT = P × i × (1 + i)^n ÷ ((1 + i)^n − 1)
 
 Exemplo: um carro de R$ 50.000 em 48 parcelas a 1,5% ao mês sai por R$ 70.500. São R$ 20.500 de juros, ou 6,8 meses de trabalho com o perfil acima.
 
+**Do bruto ao líquido (CLT, 2026):** o INSS é progressivo por faixa (7,5%, 9%, 12% e 14%) até o teto de R$ 8.475,55, pela Portaria Interministerial MPS/MF nº 13/2026. O IRRF usa a tabela progressiva mensal sobre o bruto menos o maior entre o INSS e o desconto simplificado de R$ 607,20, e depois a redução da Lei 15.270/2025: imposto zerado até R$ 5.000 de rendimento e redução de `978,62 − 0,133145 × rendimento` até R$ 7.350. O vale-transporte, se marcado, desconta 6%. R$ 3.000 brutos viram R$ 2.751,40. As tabelas ficam em `core/tax.js` e mudam todo ano.
+
 **SAC** (Sistema de Amortização Constante): a dívida cai `P ÷ n` todo mês e os juros incidem sobre o saldo, então a parcela começa maior e diminui. No mesmo carro, a primeira parcela é R$ 1.791,67 e os juros somam R$ 18.375, R$ 2.125 a menos que na Price (121 horas).
 
 **Taxa implícita do "sem juros":** a taxa `i` em que o valor presente das parcelas é igual ao preço à vista, `à vista = parcela × (1 − (1 + i)^−n) ÷ i`, encontrada por bisseção. R$ 1.799 à vista ou 10× de R$ 199,90 esconde 1,96% ao mês, ou 26,3% ao ano. Se a sua aplicação rende menos que isso, pague à vista.
+
+**Velocidade real do carro** (a conta de Ivan Illich): `km por ano ÷ (horas dirigindo + custo anual ÷ valor da hora)`. Um carro de R$ 60.000 rodando 1.000 km por mês custa cerca de R$ 21.764 por ano; com a hora a R$ 17,50 e o trânsito a 25 km/h, são 480 horas ao volante e 1.244 horas de trabalho, ou **7 km/h**, pouco mais que andar a pé.
 
 > O salário que você digita é usado como está. Use o líquido para um retrato mais fiel: INSS, imposto de renda e vale-transporte não são descontados.
 
 ## 🔒 Privacidade
 
-O perfil e as assinaturas ficam salvos só no `localStorage` do seu navegador. Nenhum valor digitado é enviado a servidor algum. A página usa o Google Analytics apenas para contar visitas.
+O perfil, as assinaturas e a lista de espera ficam salvos só no `localStorage` do seu navegador, e o card dos Stories é desenhado nele. Nenhum valor digitado é enviado a servidor algum. A página usa o Google Analytics apenas para contar visitas. Com a extensão instalada, o perfil é copiado do `localStorage` do site para o armazenamento da extensão, dentro do próprio navegador.
 
 ## 🤝 Como Contribuir
 
