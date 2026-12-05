@@ -238,3 +238,128 @@
 main .wrap > .app.ui.fill, main .wrap > .subs-grid.fill { flex: 1 0 auto; min-height: auto; }
 .app > .app__pane { overflow: visible; }
 .subs-grid .subs { min-height: auto; overflow: visible; }
+
+/* ------------------------------------------------------------ fase 1: sistema de amortização, sem juros, card */
+.tool__fields--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tool__fields--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tool__share { flex: none; }
+.tool__share:disabled { opacity: .5; cursor: not-allowed; }
+.panel-tool--wide .tool__verdict { font-size: 16px; }
+
+/* uma caixa de marcar com alvo de 44px, no mesmo desenho das assinaturas */
+.check { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; font-size: 16px; color: var(--u-ink); cursor: pointer; }
+.check input { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 44px; margin: 0 0 0 -11px; cursor: pointer; border-radius: var(--r-sm);
+  background: no-repeat center / 22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' rx='4' fill='%23fff' stroke='%234c6266' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.check input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.5' y='.5' width='21' height='21' rx='4' fill='%2306525c'/%3E%3Cpath d='M6 11.5l3.2 3.2L16 8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.check input:focus-visible { outline: 2px solid var(--u-accent); outline-offset: -4px; }
+
+/* os juros do sem juros: o resultado à esquerda, a ferramenta à direita */
+.sj-text { display: grid; gap: var(--s-5); align-content: start; }
+.sj-text h2, .sj-text .t-lead { margin: 0; }
+
+/* telas de 900px: a terceira linha da tabela cede lugar à comparação Price e SAC */
+@media (min-width: 1024px) and (max-height: 980px) { .sched tbody tr:nth-child(3) { display: none; } }
+@media (min-width: 1024px) { .app.ui { margin-top: var(--s-6); } }
+
+/* o diálogo do card */
+.share { width: min(880px, calc(100vw - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 1px solid var(--u-border); border-radius: var(--u-r);
+  background: var(--u-bg); color: var(--u-ink); box-shadow: 0 40px 90px -30px rgb(6 40 46 / .55); }
+.share::backdrop { background: rgb(6 40 46 / .55); }
+.share__body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-6); padding: var(--s-6); align-items: start; }
+.share__card { display: block; width: 270px; height: auto; aspect-ratio: 9 / 16; border-radius: var(--r-md); box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
+.share__side { padding: 0; }
+.share__close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--u-muted); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .share__close:hover { background: var(--u-surface); color: var(--u-ink); } }
+.share__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+@media (max-width: 1023px) {
+  .tool__fields--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sj-grid > .sj-text { margin-bottom: var(--s-7); }
+}
+@media (max-width: 639px) {
+  .tool__fields--6, .tool__fields--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tool__fields--3 > .field:first-child { grid-column: 1 / -1; }
+  .share__body { grid-template-columns: minmax(0, 1fr); padding: var(--s-5); gap: var(--s-5); }
+  .share__card { width: min(200px, 60vw); justify-self: center; }
+  .share__actions .btn { flex: 1 1 100%; }
+}
+.tool__verdict b.good { color: var(--good); }
+.tool__head { flex-wrap: wrap; row-gap: var(--s-3); }
+.panel-tool--wide .tool__verdict { line-height: 1.3; }
+@media (max-width: 639px) { #q-share { flex: 1 1 100%; } }
+@media (max-width: 639px) {
+  .sj-grid > .sj-text { margin-bottom: var(--s-6); gap: var(--s-4); }
+  .sj-text .impact { margin-top: 0; padding-top: var(--s-4); }
+  .sj-text .trio--page { margin-top: var(--s-4); }
+}
+
+/* ------------------------------------------------------------ fases 2 a 4: espera de 72 horas e carro */
+.tool__fields--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.impact__num--good { color: var(--good, #0f7a5a); }
+#espera .impact__num--good { color: #0b5e45; }
+
+/* a lista de espera */
+.wlist { display: grid; margin: 0; padding: 0; list-style: none; }
+.wl { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); min-height: 64px; padding-block: var(--s-2); border-bottom: 1px solid var(--u-line); }
+.wl__ring { width: 40px; height: 40px; }
+.wl__ring circle { fill: none; stroke: var(--u-surface); stroke-width: 5; }
+.wl__ring .wl__val { stroke: var(--mid); stroke-linecap: round; }
+.wl.is-ready .wl__val { stroke: var(--good); }
+.wl__main { min-width: 0; }
+.wl__name { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.wl__meta { margin: 2px 0 0; font-size: var(--t-small); color: var(--u-muted); }
+.wl__meta b { font-weight: 500; color: var(--good); }
+.wl__acts { display: flex; align-items: center; gap: var(--s-2); }
+.wl__btn { min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--u-border); border-radius: 99px; background: var(--u-bg); color: var(--u-ink); font: 500 15px/1 var(--font-text); cursor: pointer; }
+.wl__btn--good { border-color: color-mix(in oklab, var(--good) 40%, transparent); color: #0b5e45; background: var(--good-soft); }
+@media (hover: hover) and (pointer: fine) { .wl__btn:hover { background: var(--u-surface); } .wl__btn--good:hover { background: color-mix(in oklab, var(--good-soft) 70%, var(--good) 12%); } }
+.wl-empty { display: grid; gap: var(--s-3); padding: var(--s-5); border: 1px dashed var(--u-border); border-radius: var(--r-md); color: var(--u-ink); }
+.wl-empty p { margin: 0; font-size: 16px; line-height: 1.45; }
+.wl-empty b { font: 500 16px/1 var(--font-mono); color: var(--u-accent); margin-right: var(--s-1); }
+
+/* o carro: formulário à esquerda, o mostrador à direita */
+.car { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.car__form { border-right: 1px solid var(--u-line); }
+.car__gauge { display: grid; align-content: start; gap: var(--s-3); padding: var(--s-6); color: var(--u-ink); }
+.gauge { width: 100%; max-width: 340px; height: auto; justify-self: center; overflow: visible; }
+.gauge__track, .gauge__slow { fill: none; stroke-width: 18; stroke-linecap: round; }
+.gauge__track { stroke: var(--u-surface); }
+.gauge__slow { stroke: var(--bad-soft); }
+.gauge__ticks line { stroke: var(--u-muted); stroke-width: 2; }
+.gauge__labels text { font: 400 13px var(--font-text); fill: var(--u-muted); }
+.gauge__needle { stroke: var(--bad); stroke-width: 5; stroke-linecap: round; transition: all 400ms var(--ease); }
+.gauge__hub { fill: var(--u-ink); }
+.gauge__traffic { fill: var(--u-bg); stroke: var(--u-ink); stroke-width: 3; }
+.car__real { margin: 0; text-align: center; font: var(--display-weight) calc(var(--t-h2) * .9)/1 var(--font-display); letter-spacing: var(--display-tracking); color: var(--bad); }
+.car__line { margin: 0; text-align: center; font-size: 15px; line-height: 1.45; color: var(--u-muted); }
+.car__gauge .trio dd { font-size: 17px; }
+.carbar__fuel { fill: #06525c; background: #06525c; } .carbar__depr { fill: #c58a14; background: #c58a14; }
+.carbar__fixed { fill: var(--bad); background: var(--bad); } .carbar__monthly { fill: #7c9a9e; background: #7c9a9e; }
+.carlegend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); margin: 0; }
+.carlegend div { display: grid; gap: var(--s-1); }
+.carlegend dt { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-small); color: var(--u-muted); }
+.carlegend dd { margin: 0; font: 500 17px/1.2 var(--font-mono); }
+
+@media (max-width: 1279px) { .tool__fields--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .carlegend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1023px) {
+  .car { grid-template-columns: minmax(0, 1fr); }
+  .car__form { border-right: 0; border-bottom: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .wl { grid-template-columns: 32px minmax(0, 1fr); }
+  .wl__ring { width: 32px; height: 32px; }
+  .wl__acts { grid-column: 1 / -1; }
+  .wl__acts .wl__btn { flex: 1; }
+  .car__gauge { padding: var(--s-5); }
+}
+.app__pane--list .tool__fields { row-gap: var(--s-3); }
+@media (max-width: 639px) {
+  .carlegend { display: none; }
+  .gauge { max-width: 250px; }
+  .car__gauge { gap: var(--s-2); }
+}
+@media (min-width: 1024px) { .shop__img { aspect-ratio: 16 / 9; } }
+.gauge { max-width: 380px; }
+@media (min-width: 1024px) { #sem-juros .impact { margin-top: 0; } }
+@media (min-width: 640px) { .impact__num { font-size: min(var(--t-h2), 39px); } }
+.car__real { font-size: min(calc(var(--t-h2) * .9), 39px); }
